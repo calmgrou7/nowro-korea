@@ -280,7 +280,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
 @media(max-width:900px){.top .wrap{height:60px;gap:6px}.brand-img{width:114px;height:34px}.top-right{gap:4px}.brand-hero{grid-template-columns:1fr;min-height:0;border-radius:20px}.brand-copy{padding:24px;gap:10px}.brand-copy h1{font-size:clamp(30px,9vw,46px)}.brand-copy .lede{font-size:14px}.hero-image{min-height:190px}.home-shell{padding-top:14px!important}.doors{grid-template-columns:1fr 1fr;gap:8px}.door{padding:13px;gap:7px;border-radius:16px}.door h3{font-size:18px;line-height:1.3}.door p{font-size:12px;line-height:1.55}.door .eyebrow{font-size:10px;letter-spacing:.02em}.door .btn{font-size:12px;padding:8px;white-space:normal}.door-icon{width:32px;height:32px}.door-icon svg{width:18px;height:18px}.guide .art{height:150px}.near{grid-template-columns:1fr 1fr}.place{padding:10px}.place .thumb{height:72px}.place .thumb.has-photo{height:96px}.place h3{font-size:15px}.place .row .btn{white-space:normal;font-size:12px;padding:7px 8px}.place .meta{font-size:12px;gap:4px}.section.block{padding-top:28px}}
 @media(max-width:350px){.near,.doors{grid-template-columns:1fr}.brand-img{width:90px}.top .wrap{padding-inline:10px}.lang button{padding:5px 7px}}
 
-[data-view=home] .doors{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}[data-view=home] .door-icon{grid-row:1/4}[data-view=home] .door .eyebrow,[data-view=home] .door h3,[data-view=home] .door p{grid-column:2}[data-view=home] .door .btn{grid-column:3;grid-row:1/4;align-self:center}.stay-setup{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.stay-setup input,.stay-setup select{width:100%;min-width:0}.stay-setup .qr-url{overflow-wrap:anywhere}.stay-setup .qr-mini{align-content:start;justify-items:center}.stay-setup .qr-mini h3,.stay-setup .qr-mini p{text-align:center}.stay-setup .coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stay-setup .qr-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}@media(max-width:720px){.stay-setup{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr)}[data-view=home] .door .btn{grid-column:2;grid-row:auto;justify-self:start}}</style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
+[data-view=home] .doors{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}[data-view=home] .door-icon{grid-row:1/4}[data-view=home] .door .eyebrow,[data-view=home] .door h3,[data-view=home] .door p{grid-column:2}[data-view=home] .door .btn{grid-column:3;grid-row:1/4;align-self:center}.stay-setup{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.stay-setup input,.stay-setup select{width:100%;min-width:0}.stay-setup .qr-url{overflow-wrap:anywhere}.stay-setup .qr-mini{align-content:start;justify-items:center}.stay-setup .qr-mini h3,.stay-setup .qr-mini p{text-align:center}.stay-setup .coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stay-setup .qr-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}@media(max-width:720px){.stay-setup{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr)}[data-view=home] .door .btn{grid-column:2;grid-row:auto;justify-self:start}}.t-experience{background:linear-gradient(135deg,#2b746b,#78ad83)}.t-exhibition{background:linear-gradient(135deg,#494c7a,#9d91c0)}.t-play{background:linear-gradient(135deg,#ad5b32,#e4a760)}.t-goods{background:linear-gradient(135deg,#566c31,#9aba5c)}.auth-form input,.auth-form select{min-width:0;width:100%}.auth-form details label{margin-top:8px}</style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#home" aria-label="NOWRO Korea · Home"><img class="brand-img" data-brand-asset="brand/logo.webp" alt="NOWRO — Your Korea. Right Now."><span class="brand-fallback" hidden><span class="logo-mark">N</span><span><b>NOWRO</b><small>YOUR KOREA. RIGHT NOW.</small></span></span><span class="version">V3</span></a>
@@ -544,6 +544,10 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
         <div class="seg" role="group" style="margin-top:16px">
           <button type="button" class="chip" data-role="stay" id="role-stay" data-t="roleStay"></button>
           <button type="button" class="chip" data-role="shop" id="role-shop" data-t="roleShop"></button>
+<button type="button" class="chip" data-role="experience" id="role-experience" data-t="roleExperience"></button>
+<button type="button" class="chip" data-role="exhibition" id="role-exhibition" data-t="roleExhibition"></button>
+<button type="button" class="chip" data-role="play" id="role-play" data-t="rolePlay"></button>
+<button type="button" class="chip" data-role="goods" id="role-goods" data-t="roleGoods"></button>
         </div>
         <form id="login-form" class="auth-form" hidden>
           <label><span data-t="email"></span><input id="login-email" type="email" autocomplete="username" required></label>
@@ -585,12 +589,22 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
 
       <div id="app-shop" class="app-grid">
         <div class="panel">
-          <h3 data-t="shopInfo"></h3>
+          <h3 data-t="businessInfo"></h3><p class="note" data-t="demoListingNote"></p>
           <form id="shop-form" class="auth-form">
-            <label><span data-t="shopName"></span><input id="shop-name" type="text" value="민락 할매 어묵"></label>
-            <label><span data-t="category"></span><select id="shop-cat"><option data-t="iFood"></option><option data-t="cafe"></option><option data-t="souvenir"></option></select></label>
-            <label><span data-t="hours"></span><input id="shop-hours" type="text" value="10:00 – 22:00"></label>
-            <button type="submit" class="btn btn-quiet" data-t="saveInfo"></button>
+            <label><span data-t="venueKo"></span><input id="shop-name" maxlength="60" required></label>
+<label><span data-t="venueEn"></span><input id="shop-en" maxlength="80" required></label>
+<label><span data-t="category"></span><select id="shop-cat"></select></label>
+<label><span data-t="stayArea"></span><select id="shop-area"></select></label>
+<label><span data-t="venueAddress"></span><input id="shop-address" maxlength="150"></label>
+<label><span data-t="offering"></span><input id="shop-offering" maxlength="100"></label>
+<label><span data-t="price"></span><input id="shop-price" type="number" min="0" max="10000000"></label>
+<label><span data-t="duration"></span><input id="shop-duration" type="number" min="5" max="480" required></label>
+<label><span data-t="opening"></span><input id="shop-open" type="number" min="0" max="23" required></label>
+<label><span data-t="closing"></span><input id="shop-close" type="number" min="1" max="24" required></label>
+<label><span data-t="offeringLink"></span><input id="shop-url" type="url" maxlength="300"></label>
+<details><summary data-t="exactStay"></summary><label>Latitude<input id="shop-lat" type="number" step="any" min="34.9" max="35.5"></label><label>Longitude<input id="shop-lng" type="number" step="any" min="128.7" max="129.4"></label></details>
+<label style="display:flex;align-items:center;gap:8px"><input id="shop-active" type="checkbox" style="width:auto"><span data-t="listingActive"></span></label><p id="goods-note" class="note" data-t="goodsNoCheckout" hidden></p>
+<button type="submit" class="btn btn-quiet" data-t="saveInfo"></button>
           </form>
         </div>
         <div class="panel">
@@ -679,7 +693,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
 "use strict";
 /* ---------- copy ---------- */
 const T={
-en:{staySetup:"Your stay, their next adventure",staySetupHelp:"Set your stay's starting point and suggested preferences. Each guest can change their own time and interests after scanning.",defaultTime:"Suggested duration",defaultTaste:"Suggested interest",exactStay:"Optional: exact public lodging location",exactStayHelp:"Use both map coordinates for your public lodging address. Without them the QR uses the neighborhood center.",partnerGuide:"Partner guide",partnerGuideHelp:"Learn how the NOWRO stay partnership works.",stayApprox:"Preview: neighborhood center, not the exact stay address.",stayExact:"Preview: uses the public lodging coordinates you entered.",stayInvalid:"Enter both valid Busan coordinates, or leave both blank.",navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
+en:{roleExperience:"Experience / workshop",roleExhibition:"Exhibition / museum",rolePlay:"Amusement / leisure",roleGoods:"Goods / souvenir shop",iexperience:"Experiences",iexhibition:"Exhibitions",iplay:"Amusement & leisure",igoods:"Goods & shopping",businessInfo:"Venue & offering details",offering:"Program / product name",price:"Price (KRW)",duration:"Visit duration (min)",venueAddress:"Public venue address",opening:"Opening hour (0–23)",closing:"Closing hour (1–24)",demoListingNote:"Demo only: saved on this browser, not published. Enter public venue coordinates to include it in recommendations.",venueEn:"Venue name (English)",venueKo:"Venue name (Korean)",listingActive:"Include in demo recommendations",offerSaved:"Demo venue saved in this browser",goodsNoCheckout:"Product display only; checkout is not connected.",offeringLink:"Official website / booking URL",staySetup:"Your stay, their next adventure",staySetupHelp:"Set your stay's starting point and suggested preferences. Each guest can change their own time and interests after scanning.",defaultTime:"Suggested duration",defaultTaste:"Suggested interest",exactStay:"Optional: exact public lodging location",exactStayHelp:"Use both map coordinates for your public lodging address. Without them the QR uses the neighborhood center.",partnerGuide:"Partner guide",partnerGuideHelp:"Learn how the NOWRO stay partnership works.",stayApprox:"Preview: neighborhood center, not the exact stay address.",stayExact:"Preview: uses the public lodging coordinates you entered.",stayInvalid:"Enter both valid Busan coordinates, or leave both blank.",navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
 heroTitle:"Busan by the sea, starting right where you are.",heroLede:"Tell us where you start and how much time you have. We build a walkable course, show travel time between stops, and hand you off to Korean maps.",
 startFrom:"Start from",stay:"My stay (QR)",gps:"Near me",area:"Choose area",privacy:"Your location stays on this screen. It is never sent to a server.",
 gpsWarn:"Location isn't available in this preview. Pick your area instead.",howLong:"How much time do you have?",interests:"What do you want to see?",pickAny:"pick any",
@@ -722,7 +736,7 @@ reportEyebrow:"Weekly report",reportTitle:"What a partner sees",scans:"QR scans 
 contactTitle:"Ask about joining",cName:"Your name",cStay:"Stay name",cContact:"Phone or email",cRooms:"Number of rooms",cSend:"Send inquiry",contactToast:"This is a prototype, so the inquiry was not sent.",
 footer1:"Design prototype. Places, hours and events are sample data; travel times are estimates from straight-line distance.",
 footer2:"Live version: places and events from Korea Tourism Organization TourAPI, travel times from a transit API."},
-ko:{staySetup:"우리 숙소 출발 코스 설정",staySetupHelp:"숙소 출발지와 기본 추천 조건을 설정하세요. 손님마다 QR을 열어 여행 시간과 관심사를 자유롭게 바꿀 수 있습니다.",defaultTime:"기본 추천 시간",defaultTaste:"기본 추천 관심사",exactStay:"숙소의 정확한 위치 설정 (선택)",exactStayHelp:"공개된 숙소 위치의 지도 좌표를 두 칸 모두 입력하세요. 입력하지 않으면 동네 중심을 사용합니다.",partnerGuide:"숙소 제휴 이용 안내",partnerGuideHelp:"나우로 숙소 제휴 서비스와 이용 방법을 확인하세요.",stayApprox:"테스트: 숙소 주소가 아닌 동네 중심에서 출발합니다.",stayExact:"테스트: 입력한 공개 숙소 위치에서 출발합니다.",stayInvalid:"부산 지역의 유효한 좌표를 두 칸 모두 입력하거나 비워주세요.",navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
+ko:{roleExperience:"체험·공방",roleExhibition:"전시·박물관",rolePlay:"놀이시설·레저",roleGoods:"굿즈·기념품 판매점",iexperience:"체험·공방",iexhibition:"전시·박물관",iplay:"놀이시설·레저",igoods:"굿즈·쇼핑",businessInfo:"시설·상품 정보 관리",offering:"프로그램·상품명",price:"이용·판매 가격 (원)",duration:"예상 체류 시간 (분)",venueAddress:"공개 사업장 주소",opening:"시작 시간 (0~23시)",closing:"종료 시간 (1~24시)",demoListingNote:"테스트 전용: 이 브라우저에만 저장됩니다. 공개 사업장 좌표를 입력하면 추천 코스에 포함할 수 있습니다.",venueEn:"사업장 영문명",venueKo:"사업장 한글명",listingActive:"테스트 추천 코스에 포함",offerSaved:"이 브라우저에 테스트 장소를 저장했습니다",goodsNoCheckout:"상품 소개용이며 실제 결제는 연결되지 않았습니다.",offeringLink:"공식 홈페이지·예약 URL",staySetup:"우리 숙소 출발 코스 설정",staySetupHelp:"숙소 출발지와 기본 추천 조건을 설정하세요. 손님마다 QR을 열어 여행 시간과 관심사를 자유롭게 바꿀 수 있습니다.",defaultTime:"기본 추천 시간",defaultTaste:"기본 추천 관심사",exactStay:"숙소의 정확한 위치 설정 (선택)",exactStayHelp:"공개된 숙소 위치의 지도 좌표를 두 칸 모두 입력하세요. 입력하지 않으면 동네 중심을 사용합니다.",partnerGuide:"숙소 제휴 이용 안내",partnerGuideHelp:"나우로 숙소 제휴 서비스와 이용 방법을 확인하세요.",stayApprox:"테스트: 숙소 주소가 아닌 동네 중심에서 출발합니다.",stayExact:"테스트: 입력한 공개 숙소 위치에서 출발합니다.",stayInvalid:"부산 지역의 유효한 좌표를 두 칸 모두 입력하거나 비워주세요.",navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
 heroTitle:"바다를 따라, 지금 있는 곳에서 시작하는 부산.",heroLede:"출발지와 시간만 알려주세요. 걸어서 이어지는 코스를 만들고, 장소 사이 이동 시간과 길찾기까지 연결해 드려요.",
 startFrom:"출발 위치",stay:"내 숙소 (QR)",gps:"현재 위치",area:"동네 선택",privacy:"위치는 이 화면에서만 쓰고 서버로 보내지 않습니다.",
 gpsWarn:"이 미리보기에서는 위치를 쓸 수 없어요. 동네를 선택해 주세요.",howLong:"시간이 얼마나 있나요?",interests:"무엇을 보고 싶나요?",pickAny:"여러 개 선택",
@@ -796,20 +810,20 @@ const P=[
  {id:"dongbaek",en:"Dongbaekseom Island Walk",ko:"동백섬",lat:35.1535,lng:129.1525,tags:["ocean"],stay:40,o:0,c:24},
  {id:"haeundae-beach",en:"Haeundae Beach",ko:"해운대해수욕장",lat:35.1587,lng:129.1604,tags:["ocean","night"],stay:40,o:0,c:24},
  {id:"haeundae-market",en:"Haeundae Traditional Market",ko:"해운대전통시장",lat:35.1625,lng:129.1610,tags:["food"],stay:40,o:9,c:22},
- {id:"blueline",en:"Blueline Park Sky Capsule",ko:"해운대 블루라인파크",lat:35.1590,lng:129.1700,tags:["ocean"],stay:60,o:9,c:19},
+ {id:"blueline",en:"Blueline Park Sky Capsule",ko:"해운대 블루라인파크",lat:35.1590,lng:129.1700,tags:["ocean","experience","play"],stay:60,o:9,c:19},
  {id:"yonggungsa",en:"Haedong Yonggungsa Temple",ko:"해동용궁사",lat:35.1883,lng:129.2233,tags:["culture","ocean"],stay:50,o:5,c:19},
  {id:"jeonpo",en:"Jeonpo Cafe Street",ko:"전포카페거리",lat:35.1555,lng:129.0640,tags:["food","culture"],stay:50,o:10,c:22},
  {id:"bujeon",en:"Bujeon Market",ko:"부전시장",lat:35.1610,lng:129.0605,tags:["food"],stay:40,o:7,c:19,closed:null},
  {id:"choryang",en:"Choryang Ibagu-gil",ko:"초량이바구길",lat:35.1170,lng:129.0380,tags:["culture"],stay:50,o:9,c:18},
  {id:"yongdusan",en:"Yongdusan Park & Busan Tower",ko:"용두산공원",lat:35.1006,lng:129.0326,tags:["culture","night"],stay:40,o:10,c:22},
- {id:"gukje",en:"Gukje Market",ko:"국제시장",lat:35.1010,lng:129.0280,tags:["food","culture"],stay:45,o:9,c:19},
+ {id:"gukje",en:"Gukje Market",ko:"국제시장",lat:35.1010,lng:129.0280,tags:["food","culture","goods"],stay:45,o:9,c:19},
  {id:"biff",en:"BIFF Square Street Food",ko:"BIFF광장",lat:35.0985,lng:129.0275,tags:["food","night"],stay:35,o:11,c:23},
  {id:"jagalchi",en:"Jagalchi Fish Market",ko:"자갈치시장",lat:35.0966,lng:129.0306,tags:["food","ocean"],stay:50,o:6,c:22},
  {id:"gamcheon",en:"Gamcheon Culture Village",ko:"감천문화마을",lat:35.0975,lng:129.0106,tags:["culture"],stay:60,o:9,c:18},
- {id:"songdo",en:"Songdo Cable Car",ko:"송도해상케이블카",lat:35.0760,lng:129.0170,tags:["ocean","night"],stay:50,o:9,c:21},
+ {id:"songdo",en:"Songdo Cable Car",ko:"송도해상케이블카",lat:35.0760,lng:129.0170,tags:["ocean","night","experience","play"],stay:50,o:9,c:21},
  {id:"huinnyeoul",en:"Huinnyeoul Culture Village",ko:"흰여울문화마을",lat:35.0785,lng:129.0445,tags:["culture","ocean"],stay:50,o:0,c:24},
  {id:"namhang",en:"Namhang Market",ko:"남항시장",lat:35.0890,lng:129.0400,tags:["food"],stay:35,o:8,c:20},
- {id:"maritime",en:"National Maritime Museum",ko:"국립해양박물관",lat:35.0784,lng:129.0800,tags:["culture"],stay:70,o:9,c:18,closed:1},
+ {id:"maritime",en:"National Maritime Museum",ko:"국립해양박물관",lat:35.0784,lng:129.0800,tags:["culture","exhibition"],stay:70,o:9,c:18,closed:1},
  {id:"taejongdae",en:"Taejongdae Cliffs",ko:"태종대",lat:35.0530,lng:129.0870,tags:["ocean"],stay:80,o:4,c:24}
 ];
 const STAY_DEMO={id:"ocean-breeze",en:"Ocean Breeze Guesthouse",ko:"오션브리즈 게스트하우스",lat:35.1545,lng:129.1172,area:"gwangalli",sample:true};
@@ -831,7 +845,7 @@ const GUIDES=[
  {area:"nampo",tint:"linear-gradient(135deg,#5B2A1E,#B2512F 60%,#E8B35A 140%)",d:{en:"Fish market, street food and the old downtown.",ko:"수산시장, 길거리 음식, 옛 도심."}}
 ];
 const TIMES=[60,120,240,480];
-const INTERESTS=["ocean","food","culture","night"];
+const INTERESTS=["ocean","food","culture","night","experience","exhibition","play","goods"];
 
 /* ---------- state ---------- */
 const S={view:"home",startMode:"area",area:"gwangalli",stay:null,budget:120,interests:new Set(["ocean"]),course:[],suggested:[],nearTag:"all",nearAll:false,qr:null};
@@ -1028,7 +1042,7 @@ function renderNear(){
   $("#near").innerHTML=shown.map(({p,tr})=>{
     const status=openAt(p,now.min+tr.min,now.day), inC=S.course.includes(p.id);
     return `<article class="place"><div class="thumb t-${p.tags[0]} ${PLACE_PHOTO[p.id]?"has-photo":""}">${photoHTML(PLACE_PHOTO[p.id])}<span>${p.tags.map(x=>t("i"+x)).join(" · ")}</span></div>
-     <div><h3>${esc(nm(p))}</h3><p class="muted" style="font-size:13px">${lang==="ko"?esc(p.en):esc(p.ko)}</p>
+     <div><h3>${esc(nm(p))}</h3><p class="muted" style="font-size:13px">${lang==="ko"?esc(p.en):esc(p.ko)}</p>${p.demoPartner?`<p class="note">${esc(p.offering||"")}${p.price!==null?" · ₩"+Number(p.price).toLocaleString():""} ${esc(p.address||"")}</p>`:""}
      <div class="meta num" style="margin-top:6px"><span>${tr.mode==="walk"?"🚶 "+t("walk"):"🚇 "+t("transit")} ${tr.min}${t("min")}</span><span>${tr.km.toFixed(1)} km</span><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span></div></div>
      <div class="row">${inC?`<span class="added">✓ ${t("inCourse")}</span>`:`<button type="button" class="btn btn-lime btn-sm" data-add="${p.id}">+ ${t("addCourse")}</button>`}
      <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a></div>${photoCredit(PLACE_PHOTO[p.id])}</article>`;
@@ -1141,7 +1155,15 @@ S.partners=[
  {name:"영도 커피 공장",type:"상점",area:"영도",scans:0,ok:false},
  {name:"남포 스테이",type:"숙소",area:"남포",scans:57,ok:true}];
 S.lastSync="미연동 (예시)";
-function renderLogin(){["stay","shop"].forEach(r=>$("#role-"+r).setAttribute("aria-pressed",S.loginRole===r));}
+const PARTNER_TYPES=["stay","shop","experience","exhibition","play","goods"];
+const roleKey=r=>"role"+r[0].toUpperCase()+r.slice(1);
+function renderLogin(){PARTNER_TYPES.forEach(r=>$("#role-"+r).setAttribute("aria-pressed",S.loginRole===r));}
+function demoName(r){return r==="stay"?(lang==="ko"?STAY_DEMO.ko:STAY_DEMO.en):t(roleKey(r))+" · "+t("sampleTag");}
+function getVenue(r){try{return JSON.parse(localStorage.getItem("nowro-demo-venue-"+r)||"null")}catch(_){return null}}
+function getCoupons(r){try{return JSON.parse(localStorage.getItem("nowro-demo-coupons-"+r)||"[]")}catch(_){return []}}
+function saveCoupons(r){localStorage.setItem("nowro-demo-coupons-"+r,JSON.stringify(S.coupons))}
+function syncDemoVenues(){for(let i=P.length-1;i>=0;i--)if(P[i].demoPartner)P.splice(i,1);for(const r of PARTNER_TYPES.filter(x=>x!=="stay")){const c=getVenue(r);if(!c?.active||!validStayCoords(c.lat,c.lng))continue;P.push({id:"partner-demo-"+r,ko:c.ko+" (예시)",en:c.en+" (Demo)",lat:c.lat,lng:c.lng,tags:[c.cat],stay:c.duration,o:c.open,c:c.close,demoPartner:true,offering:c.offering,price:c.price,address:c.address,url:c.url});}}
+function renderVenue(r){const c=getVenue(r)||{ko:"",en:"",cat:r==="shop"?"food":r,area:"gwangalli",address:"",offering:"",price:"",duration:30,open:10,close:18,url:"",lat:null,lng:null,active:false};$("#shop-cat").innerHTML=(r==="shop"?["food","goods"]:[r]).map(x=>`<option value="${x}">${t("i"+x)}</option>`).join("");$("#shop-area").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(nm(a))}</option>`).join("");for(const [key,id] of Object.entries({ko:"name",en:"en",cat:"cat",area:"area",address:"address",offering:"offering",price:"price",duration:"duration",open:"open",close:"close",url:"url",lat:"lat",lng:"lng"}))$("#shop-"+id).value=c[key]??"";$("#shop-active").checked=!!c.active;$("#goods-note").hidden=r!=="goods";S.coupons=getCoupons(r);}
 function validStayCoords(lat,lng){return lat!==null&&lng!==null&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=34.9&&lat<=35.5&&lng>=128.7&&lng<=129.4;}
 function partnerStayConfig(){let c;try{c=JSON.parse(localStorage.getItem("nowro-demo-stay-config")||"null")}catch(_){}return c&&AREAS.some(a=>a.id===c.area)?c:{name:lang==="ko"?STAY_DEMO.ko:STAY_DEMO.en,area:"gwangalli",budget:120,interest:"ocean",lat:null,lng:null};}
 function stayConfigUrl(c){const q=new URLSearchParams({stay:slug(c.name),area:c.area,name:c.name,demo:"1",lang,budget:String(c.budget),interest:c.interest});if(validStayCoords(c.lat,c.lng)){q.set("lat",String(c.lat));q.set("lng",String(c.lng));}return location.origin+"/trip?"+q;}
@@ -1151,7 +1173,7 @@ function renderApp(){
   const ss=getSession(); if(!ss) return;
   const stay=ss.role==="stay";
   $("#who-partner").textContent=ss.name;
-  $("#app-eyebrow").textContent=t(stay?"appStayEyebrow":"appShopEyebrow");
+  $("#app-eyebrow").textContent=t(roleKey(ss.role));
   $("#app-title").textContent=ss.name;
   $("#app-stay").hidden=!stay; $("#app-shop").hidden=stay;
   const k=stay?[["102",t("kScans"),"+7% "+t("kWeek")],["64",t("kCourses"),"+12% "+t("kWeek")],["English",t("kTopLang"),"46%"],["31",t("kRating"),""]]
@@ -1161,7 +1183,7 @@ function renderApp(){
     renderReport("app-");
     renderStaySetup();
   } else {
-    $("#coupon-text").placeholder=t("couponPh");
+    renderVenue(ss.role);$("#coupon-text").placeholder=t("couponPh");
     $("#coupons").innerHTML=S.coupons.map((c,i)=>`<li><span>${esc(c.text)}</span><button type="button" class="toggle" data-coupon="${i}" aria-pressed="${c.on}">${c.on?t("on"):t("off")}</button></li>`).join("");
   }
 }
@@ -1177,10 +1199,10 @@ function renderAdmin(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.role){S.loginRole=b.dataset.role;renderLogin();}
-  else if(b.id==="btn-demo"){setSession({role:S.loginRole,name:S.loginRole==="stay"?(lang==="ko"?"오션브리즈 게스트하우스":"Ocean Breeze Guesthouse"):"민락 할매 어묵"});go("partner-app");}
+  else if(b.id==="btn-demo"){if(!PARTNER_TYPES.includes(S.loginRole))return;setSession({role:S.loginRole,name:demoName(S.loginRole)});go("partner-app");}
   else if(b.id==="btn-admin-demo"){setSession({role:"admin",name:"admin"});go("admin");}
   else if(b.dataset.logout){setSession(null);go("home");}
-  else if(b.dataset.coupon){const c=S.coupons[+b.dataset.coupon];c.on=!c.on;renderApp();}
+  else if(b.dataset.coupon){const r=getSession()?.role,c=S.coupons[+b.dataset.coupon];if(!PARTNER_TYPES.includes(r)||r==="stay"||!c)return;c.on=!c.on;try{saveCoupons(r);renderApp()}catch(_){toast(t("saveFail"))}}
   else if(b.dataset.approve){S.partners[+b.dataset.approve].ok=true;renderAdmin();toast("승인했어요");}
   else if(b.dataset.pause){S.partners[+b.dataset.pause].ok=false;renderAdmin();}
   else if(b.id==="btn-sync"){toast("API 미연동: 실제 동기화는 실행되지 않았습니다.");}
@@ -1190,8 +1212,8 @@ document.addEventListener("click",e=>{
 $("#login-form").addEventListener("submit",e=>{e.preventDefault();const em=$("#login-email").value.trim();
   $("#login-pw").value="";toast(t("protoAuth"));});
 $("#admin-form").addEventListener("submit",e=>{e.preventDefault();$("#admin-pw").value="";$("#admin-otp").value="";toast("실제 인증은 연결되지 않았습니다.");});
-$("#shop-form").addEventListener("submit",e=>{e.preventDefault();toast(t("savedInfo"));});
-$("#coupon-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#coupon-text").value.trim();if(!v)return;S.coupons.push({text:v,on:true});$("#coupon-text").value="";renderApp();});
+$("#shop-form").addEventListener("submit",e=>{e.preventDefault();const r=getSession()?.role;if(!PARTNER_TYPES.includes(r)||r==="stay")return;const v=id=>$("#shop-"+id).value.trim();const c={ko:v("name"),en:v("en"),cat:v("cat"),area:v("area"),address:v("address"),offering:v("offering"),price:v("price")===""?null:Number(v("price")),duration:Number(v("duration")),open:Number(v("open")),close:Number(v("close")),url:v("url"),lat:v("lat")===""?null:Number(v("lat")),lng:v("lng")===""?null:Number(v("lng")),active:$("#shop-active").checked};if(!c.ko||!c.en||c.close<=c.open||((c.active||c.lat!==null||c.lng!==null)&&!validStayCoords(c.lat,c.lng))||(c.url&&!/^https?:\/\//i.test(c.url))){toast(lang==="ko"?"영업시간, 공개 위치 좌표 및 웹 주소를 확인해 주세요.":"Check hours, public venue coordinates and website URL.");return;}try{localStorage.setItem("nowro-demo-venue-"+r,JSON.stringify(c));syncDemoVenues();S.course=S.course.filter(byId);replan();toast(t("offerSaved"));}catch(_){toast(t("saveFail"))}});
+$("#coupon-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#coupon-text").value.trim();if(!v)return;const r=getSession()?.role;if(!PARTNER_TYPES.includes(r)||r==="stay")return;S.coupons.push({text:v,on:true});try{saveCoupons(r);$("#coupon-text").value="";renderApp()}catch(_){toast(t("saveFail"))}});
 
 /* ---------- partner report (sample numbers) ---------- */
 function renderReport(px=""){
@@ -1231,7 +1253,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');i
 $("#place-search").addEventListener("input",()=>{S.nearAll=false;renderNear()});$("#past-events").addEventListener("change",renderEvents);
 
 /* ---------- boot ---------- */
-applyEntry();bindAssets();renderStatic();
+syncDemoVenues();applyEntry();bindAssets();renderStatic();
 suggest();
 renderDynamic();
 route();
