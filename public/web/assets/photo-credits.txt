@@ -1,0 +1,13 @@
+NOWRO neighborhood preview photo credits
+
+gwangalli.webp
+Gwangalli Beach and Gwangan Bridge Busan.jpg by Masterhatch.
+https://commons.wikimedia.org/wiki/File:Gwangalli_Beach_and_Gwangan_Bridge_Busan.jpg
+CC BY-SA 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/
+Resized and encoded as WebP in the existing NOWRO project; this photo derivative is offered under the same license. Reused here byte-for-byte from NOWRO source commit 70f1380318f13b3a37eea6044058cf80cd41d502.
+
+yeongdo.webp
+Huinnyeoul culture village, Busan on October 25th, 2019.jpg by Choi2451.
+https://commons.wikimedia.org/wiki/File:Huinnyeoul_culture_village,_Busan_on_October_25th,_2019.jpg
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Resized and encoded as WebP in the existing NOWRO project. Reused here byte-for-byte from NOWRO source commit 70f1380318f13b3a37eea6044058cf80cd41d502.

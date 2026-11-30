@@ -1,3 +1,4 @@
+import {homepageRequest,v3Api} from './v3-home.mjs';
 import {distinctEvents} from '../shared/event-identity.ts';
 import http from "node:http";
 import { readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
@@ -59,6 +60,7 @@ export function createApp(store, options = {}) {
       res.end(JSON.stringify(data));
     };
     try {
+      if(await v3Api(req,url,send))return;
       if(req.method==='GET'&&['/sitemap.xml','/feed.xml'].includes(url.pathname)){
         res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8'});
         const posts=boardPosts(store);return res.end(url.pathname==='/sitemap.xml'?searchSitemap(posts):searchRss(posts));
@@ -84,7 +86,8 @@ export function createApp(store, options = {}) {
       }
       if (!url.pathname.startsWith("/api/")) {
         const root = resolve("dist");
-        let file = resolve(root, "." + decodeURIComponent(url.pathname));
+        let file = homepageRequest(url)?resolve(root,"web/v3/index.html"):resolve(root, "." + decodeURIComponent(url.pathname));
+        if(existsSync(file)&&statSync(file).isDirectory()&&file.startsWith(resolve(root,"web")+sep))file=resolve(file,"index.html");
         if (file !== root && !file.startsWith(root + sep))
           throw new ServiceError("NOT_FOUND", 404);
         if (!existsSync(file) || !statSync(file).isFile())
@@ -96,6 +99,7 @@ export function createApp(store, options = {}) {
         const types = {
           ".html": "text/html",
           ".js": "text/javascript",
+          ".mjs": "text/javascript",
           ".css": "text/css",
           ".svg": "image/svg+xml",
           ".png": "image/png",
@@ -114,6 +118,7 @@ export function createApp(store, options = {}) {
             ? "no-cache"
             : "public,max-age=3600",
         });
+        if(file.startsWith(resolve(root,'web')+sep))return res.end(readFileSync(file));
         if(file.endsWith('index.html')){
           const posts=boardPosts(store),raw=readFileSync(file,'utf8');
           const html=pageMetadata(url).noindex?raw:raw.replace('<div id="root"></div>','<div id="root">'+publicSearchContent(url,posts)+'</div>');
