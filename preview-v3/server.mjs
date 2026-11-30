@@ -1,3 +1,4 @@
+import vm from 'node:vm';import assert from 'node:assert/strict';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');const pages=new Set(['/','/trip','/partners','/partner/login','/partner','/admin/login','/admin']);const types={'.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg','.ico':'image/x-icon','.html':'text/html; charset=utf-8'};
 const archiveSource='https://www.data.go.kr/data/15063500/openapi.do';
 const archiveSlides=[
@@ -24,6 +25,7 @@ function selectSlides(items,day=today()){
  for(const x of [...list,...archiveSlides]){const k=key(x.ko);if(!k||seen.has(k)||images.has(x.image))continue;seen.add(k);images.add(x.image);out.push(x);if(out.length===5)break;}
  return out;
 }
+const fixture=[{MAIN_TITLE:'테스트 축제',MAIN_IMG_NORMAL:'https://www.visitbusan.net/test-a.jpg',eventStart:'2026-11-30',eventEnd:'2026-12-05'},{MAIN_TITLE:'다른 축제',MAIN_IMG_NORMAL:'https://www.visitbusan.net/test-b.jpg',eventStart:'2026-11-01',eventEnd:'2026-11-03'}];const selected=selectSlides(fixture,'2026-11-30');assert.equal(selected[0].status,'current');assert.equal(selected[1].status,'archive');assert.equal(selectSlides([]).length,2);assert.ok(selectSlides(fixture,'2026-11-30').length<=5);const html=fs.readFileSync(path.join(root,'preview-v3/index.html'),'utf8');for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 let cachedSlides=null,cachedAt=0,pendingSlides=null;
 async function festivalSlides(){
  if(cachedSlides&&Date.now()-cachedAt<600000)return cachedSlides;
