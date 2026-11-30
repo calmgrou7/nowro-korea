@@ -389,6 +389,25 @@ header.top .wrap{max-width:1260px}
 [data-view=home] .guide .body p{font-size:12px!important}
 [data-view=home] .sec-head{margin-bottom:15px}}
 @media(prefers-reduced-motion:reduce){.portal-category-icon{transition:none}}
+
+/* Map provider quick actions */
+.map-icon-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.map-icon-group .map-service-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:53px;min-width:44px;min-height:56px;flex:0 0 auto;border:1px solid #dde5e1;border-radius:12px;background:#fff;color:#172026;text-decoration:none!important;padding:5px 3px 4px;margin:0;box-shadow:0 2px 6px #1720260c;transition:transform .15s,box-shadow .15s}
+.map-service-icon svg{width:29px;height:29px;display:block}
+.map-icon-group .map-kakao{background:#fee500;border-color:#e5cd00;color:#342819}
+.map-icon-group .map-naver{background:#03a94d;border-color:#03a94d;color:#fff}
+.map-icon-label{font:700 9px/1.15 system-ui,sans-serif;letter-spacing:-.015em}
+.map-service-icon:hover{transform:translateY(-2px);box-shadow:0 4px 12px #17202620}
+.map-service-icon:focus-visible{outline:3px solid #86b340;outline-offset:3px}
+#map-toolbar{justify-content:flex-start;margin-top:12px}
+#map-toolbar .map-icon-group{width:100%;gap:10px}
+#map-toolbar .map-service-icon{width:62px;min-height:62px}
+#map-toolbar .map-service-icon svg{width:32px;height:32px}
+.leaflet-popup-content .map-icon-group .map-service-icon{margin:2px 0 0;min-height:52px;width:48px}
+.place .row .map-icon-group{gap:5px}
+.stop .tools .map-icon-group{flex:0 0 auto}
+@media(max-width:500px){.map-icon-group{gap:6px}.map-icon-group .map-service-icon{width:45px;min-height:49px;border-radius:10px;padding:4px 2px}.map-service-icon svg{width:25px;height:25px}.map-icon-label{font-size:8px}#map-toolbar .map-service-icon{width:56px;min-height:56px}.place .row .map-icon-group{gap:4px}}
+@media(prefers-reduced-motion:reduce){.map-service-icon{transition:none}}
 </style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
 <header class="top">
   <div class="wrap">
@@ -1043,6 +1062,15 @@ const googlePlace=p=>"https://www.google.com/maps/search/?api=1&query="+encodeUR
 const naver=p=>"https://map.naver.com/p/search/"+encodeURIComponent("부산 "+p.ko);
 const kakaoTo=p=>"https://map.kakao.com/link/to/"+encodeURIComponent(p.ko)+","+p.lat+","+p.lng;
 
+
+/* Map service shortcut icons. Custom vector symbols, not official app artwork. */
+const MAP_SERVICE_ICONS={
+ google:'<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2a10.8 10.8 0 0 0-8.9 17L16 30l5.3-6.6L13 14z" fill="#4285F4"/><path d="M16 2a10.8 10.8 0 0 1 10.7 10.8c0 3.1-1.5 5.3-3.3 7.7L16 30l-3.8-8.9L24 6z" fill="#34A853"/><path d="M7.1 19a10.8 10.8 0 0 1 .2-12.3L16 14l-4.5 10.5z" fill="#FBBC04"/><path d="M7.3 6.7A10.8 10.8 0 0 1 16 2l8 4-8 8z" fill="#EA4335"/><circle cx="16" cy="12.5" r="4.5" fill="white"/></svg>',
+ kakao:'<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3C9.2 3 4.7 7.5 4.7 13c0 6 5 10 11.3 15.8C22.3 23 27.3 19 27.3 13 27.3 7.5 22.8 3 16 3Z" fill="#342819"/><circle cx="16" cy="12.7" r="5" fill="#FEE500"/><circle cx="16" cy="12.7" r="2.4" fill="#342819"/></svg>',
+ naver:'<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2.5A11 11 0 0 0 5 13c0 6 5 10.5 11 16.5C22 23.5 27 19 27 13A11 11 0 0 0 16 2.5Z" fill="white"/><path d="M10.5 8.2h4.2l4 6.1V8.2h3v11h-4l-4.1-6.2v6.2h-3.1z" fill="#03A94D"/></svg>'
+};
+function mapServiceLinks(p){const links=[["google",googlePlace(p),t("mapGoogle")],["kakao",kakaoTo(p),t("kakao")],["naver",naver(p),t("naver")]];return '<div class="map-icon-group" role="group" aria-label="'+esc(lang==="ko"?"외부 지도에서 장소 보기":"Open place in map service")+'">'+links.map(([id,url,label])=>'<a class="map-service-icon map-'+id+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label+' · '+nm(p))+'" title="'+esc(label)+'">'+MAP_SERVICE_ICONS[id]+'<span class="map-icon-label">'+esc(id==="google"?"Google":id==="kakao"?"Kakao":"Naver")+'</span></a>').join("")+'</div>';}
+
 /* ---------- render ---------- */
 const $=s=>document.querySelector(s);
 function photoHTML(key){const p=PHOTO[key];return p?`<img data-brand-asset="${p.file}" alt="" loading="lazy">`:"";}
@@ -1097,7 +1125,7 @@ function renderRightNow(){
   el.innerHTML=`<span class="badge">${t("rnBadge")}</span>
    <div style="min-width:0"><p>${esc(t("rnLead",{from:nm(st)}))}</p><h3>${esc(nm(p))} <span style="font-weight:400;opacity:.7;font-size:14px">${lang==="ko"?esc(p.en):esc(p.ko)}</span></h3>
    <p class="num">${tr.mode==="walk"?t("walk"):t("transit")} ${tr.min}${t("min")} · ${esc(openText(openAt(p,now.min+tr.min,now.day)))}</p></div>
-   <div class="acts"><a class="btn btn-lime" href="${kakaoTo(p)}" target="_blank" rel="noopener">${t("go")} ↗</a>
+   <div class="acts">${mapServiceLinks(p)}
    <button type="button" class="btn btn-ghost" data-add="${p.id}" ${inC?"disabled":""}>${inC?t("inCourse"):t("addCourse")}</button></div>`;
 }
 function openText(st){ if(st.why==="day") return t("closedDay"); if(!st.ok) return t("closedNow"); return st.always?t("open24"):t("openUntil",{h:fmtH(st.until)}); }
@@ -1117,8 +1145,7 @@ function renderCourse(){
     <li class="stop"><span class="n">${i+1}</span><div style="min-width:0">
       <div class="name">${esc(nm(p))}</div><div class="ko">${lang==="ko"?esc(p.en):esc(p.ko)}</div>
       <p class="why"><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span> · ${esc(t("stayFor",{m:p.stay}))}${intLabel(p)?" · "+esc(intLabel(p)):""}</p>
-      <div class="tools"><a class="btn btn-quiet btn-sm" href="${googlePlace(p)}" target="_blank" rel="noopener noreferrer">${t("mapGoogle")} ↗</a><a class="btn btn-quiet btn-sm" href="${kakaoTo(p)}" target="_blank" rel="noopener">${t("kakao")} ↗</a>
-      <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a>
+      <div class="tools">${mapServiceLinks(p)}
       <button type="button" class="btn btn-quiet btn-sm" data-taxi="${p.id}">🚕 ${t("taxiCard")}</button></div>
     </div><button type="button" class="x" data-remove="${p.id}" aria-label="Remove ${esc(nm(p))}">×</button></li>`;
   });
@@ -1130,7 +1157,7 @@ function fitLiveCourse(){if(!liveCourseMap||!liveCoursePoints.length)return;live
 function renderMap(st){
   const pts=[st,...S.course.map(byId).filter(Boolean)];
   const first=pts[1]||pts[0];
-  $("#map-toolbar").innerHTML=`<a class="btn btn-quiet btn-sm" target="_blank" rel="noopener noreferrer" href="${googlePlace(first)}">${t("mapGoogle")} ↗</a><a class="btn btn-quiet btn-sm" target="_blank" rel="noopener noreferrer" href="${kakaoTo(first)}">${t("kakao")} ↗</a><a class="btn btn-quiet btn-sm" target="_blank" rel="noopener noreferrer" href="${naver(first)}">${t("naver")} ↗</a>`;
+  $("#map-toolbar").innerHTML=mapServiceLinks(first);
   if(currentView()!=="trip"||document.querySelector('[data-view="trip"]').hidden)return;
   if(!window.L){$("#course-live-map").hidden=true;$("#map").hidden=false;$("#map-status").textContent=t("mapFallback");renderSchematic(st);return;}
   try{
@@ -1148,7 +1175,7 @@ function renderMap(st){
     pts.forEach((p,i)=>{
       const icon=L.divIcon({className:"nowro-map-pin"+(i===0?" start":""),html:"<span>"+(i===0?"S":i)+"</span>",iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-18]});
       const marker=L.marker([p.lat,p.lng],{icon,title:nm(p),alt:nm(p),zIndexOffset:i===0?1000:0}).addTo(liveCourseLayer);
-      marker.bindPopup(`<div class="map-place-title">${i===0?t("mapStart"):i}. ${esc(nm(p))}</div><div class="map-place-sub">${esc(lang==="ko"?p.en:p.ko)}</div><a href="${googlePlace(p)}" target="_blank" rel="noopener noreferrer">${t("mapGoogle")} ↗</a><a href="${kakaoTo(p)}" target="_blank" rel="noopener noreferrer">${t("kakao")} ↗</a>`);
+      marker.bindPopup(`<div class="map-place-title">${i===0?t("mapStart"):i}. ${esc(nm(p))}</div><div class="map-place-sub">${esc(lang==="ko"?p.en:p.ko)}</div>${mapServiceLinks(p)}`);
     });
     requestAnimationFrame(fitLiveCourse);
   }catch(_){$("#course-live-map").hidden=true;$("#map").hidden=false;$("#map-status").textContent=t("mapFallback");renderSchematic(st);}
@@ -1193,7 +1220,7 @@ function renderNear(){
      <div><h3>${esc(nm(p))}</h3><p class="muted" style="font-size:13px">${lang==="ko"?esc(p.en):esc(p.ko)}</p>${p.demoPartner?`<p class="note">${esc(p.offering||"")}${p.price!==null?" · ₩"+Number(p.price).toLocaleString():""} ${esc(p.address||"")}</p>`:""}
      <div class="meta num" style="margin-top:6px"><span>${tr.mode==="walk"?"🚶 "+t("walk"):"🚇 "+t("transit")} ${tr.min}${t("min")}</span><span>${tr.km.toFixed(1)} km</span><span class="${status.ok?"open":"closed"}">${esc(openText(status))}</span></div></div>
      <div class="row">${inC?`<span class="added">✓ ${t("inCourse")}</span>`:`<button type="button" class="btn btn-lime btn-sm" data-add="${p.id}">+ ${t("addCourse")}</button>`}
-     <a class="btn btn-quiet btn-sm" href="${naver(p)}" target="_blank" rel="noopener">${t("naver")} ↗</a></div>${photoCredit(PLACE_PHOTO[p.id])}</article>`;
+     ${mapServiceLinks(p)}</div>${photoCredit(PLACE_PHOTO[p.id])}</article>`;
   }).join("");
   bindAssets($("#near"));
   if(!shown.length) $("#near").textContent=t("noPlaces");
