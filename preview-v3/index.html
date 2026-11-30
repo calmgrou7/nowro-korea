@@ -298,6 +298,97 @@ body::before{background:rgba(255,255,255,.92)}
 @media(max-width:900px){header.top .wrap{height:64px;gap:8px}header.top .brand-img{width:133px;height:34px}header.top .top-right{gap:5px}header.top .lang button{font-size:12px;padding:7px 9px}header.top .search-btn,header.top .menu-btn{min-width:35px;height:36px}}
 @media(max-width:350px){header.top .wrap{padding-inline:9px;gap:5px}header.top .brand-img{width:108px}header.top .top-right{gap:4px}header.top .lang button{padding:7px 6px}header.top .search-btn,header.top .menu-btn{min-width:32px;height:34px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.top{background:#f8faf9}}
+
+/* V3.2 editorial tourism portal */
+[data-view=home]{--bg:#fff;--surface:#fff;--surface-2:#f2f5f3;--ink:#172026;--muted:#52636a;--line:#dce4e2;--accent:#bef264;--accent-soft:#eff8db;--accent-ink:#172026;color:var(--ink);background:#fff;color-scheme:light;padding-bottom:36px}
+[data-view=home] .wrap{max-width:1260px;padding-inline:clamp(16px,4vw,48px)}
+[data-view=home]>.hero{background:#fff;overflow:hidden}
+[data-view=home] .home-shell{width:100%;max-width:none;padding:0!important}
+[data-view=home] .brand-hero{position:relative;display:block;min-height:0;height:clamp(380px,36vw,560px);border-radius:0;background:#172026;isolation:isolate}
+[data-view=home] .hero-image{position:absolute;inset:0;min-height:0;height:100%;z-index:0;background:#172026}
+[data-view=home] .hero-image>img{object-fit:cover;object-position:center}
+[data-view=home] .hero-image::after{inset:0;background:linear-gradient(90deg,rgba(7,21,29,.78),rgba(7,21,29,.38) 44%,transparent 80%),linear-gradient(0deg,rgba(7,21,29,.72),transparent 33%);z-index:1}
+[data-view=home] .brand-copy{position:relative;z-index:2;max-width:1260px;height:100%;margin:auto;padding:clamp(32px,5vw,76px) clamp(24px,6vw,76px) 90px;align-items:flex-start;justify-content:center;gap:15px;pointer-events:none}
+[data-view=home] .brand-copy .eyebrow{font-size:13px;letter-spacing:.14em;color:#d6ffa4}
+[data-view=home] .brand-copy h1{font-size:clamp(40px,5.8vw,78px);max-width:720px;line-height:1.13;letter-spacing:-.05em;text-shadow:0 2px 16px #0003;margin:0;color:#fff}
+[data-view=home] .brand-copy .lede{color:#f4f8f8;max-width:510px;font-size:clamp(14px,1.4vw,18px);line-height:1.6}
+.portal-hero-cta{pointer-events:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:22px;background:#bef264;color:#172026;text-decoration:none;padding:12px 20px;border-radius:5px;font-weight:800;font-size:15px;margin-top:5px}
+.portal-hero-cta:hover{background:#d0fa91}
+[data-view=home] .festival-controls{top:auto;bottom:26px;right:clamp(16px,4vw,48px);background:#14252db8;gap:7px;z-index:4}
+[data-view=home] .festival-caption{z-index:3;left:clamp(16px,6vw,76px);right:180px;bottom:24px;gap:2px;max-width:70%}
+[data-view=home] .festival-caption strong{font-size:16px}
+[data-view=home] .festival-caption #festival-status{padding:1px 5px;font-size:10px}
+[data-view=home] .festival-caption small{font-size:11px}
+[data-view=home] .festival-progress{height:3px}
+[data-view=home] .portal-actions{position:relative;margin-top:0}
+[data-view=home] .doors{margin:0;padding:0;display:block}
+[data-view=home] .door{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 18px;border:0;border-bottom:1px solid #dce4e2;border-radius:0;background:#fff;box-shadow:none;padding:23px 0;text-decoration:none}
+[data-view=home] .door .door-icon{grid-column:1;grid-row:1/3;background:#e8f7cf;border-radius:50%;width:48px;height:48px}
+[data-view=home] .door .eyebrow{display:none}
+[data-view=home] .door h3{grid-column:2;grid-row:1;font-size:clamp(18px,2.2vw,24px);color:#172026}
+[data-view=home] .door p{grid-column:2;grid-row:2;font-size:13px;color:#52636a}
+[data-view=home] .door .btn{grid-column:3;grid-row:1/3;align-self:center;background:#172026;color:white;border-radius:5px}
+[data-view=home] .door:hover{transform:none}
+[data-view=home] .portal-discover{padding:35px 0 15px}
+[data-view=home] .portal-discover h2,[data-view=home] .block h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.045em}
+[data-view=home] .sec-head{margin-bottom:20px;align-items:end}
+.portal-text-link{color:#4b6530;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.portal-categories{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.portal-category{min-width:0;border:0;background:transparent;display:grid;justify-items:center;align-content:start;gap:10px;padding:6px 0 12px;color:#172026;cursor:pointer;font-weight:700;font-size:13px;text-align:center}
+.portal-category-icon{width:64px;height:64px;display:grid;place-items:center;border:1px solid #e0e8df;border-radius:50%;background:#f5f8f3;color:#294238;transition:background .2s}
+.portal-category-icon svg{width:29px;height:29px}
+.portal-category:hover .portal-category-icon{background:#dcf6ad;border-color:#bef264}
+[data-view=home] .block{padding:40px 0 0}
+[data-view=home] #guides .guides{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+[data-view=home] .guide{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;min-width:0}
+[data-view=home] .guide .art{height:auto;aspect-ratio:4/3;border-radius:7px;overflow:hidden}
+[data-view=home] .guide .art img{height:100%;width:100%;object-fit:cover}
+[data-view=home] .guide .art span{font-size:11px;left:12px;bottom:10px;text-shadow:0 1px 3px #000}
+[data-view=home] .guide .body{padding:12px 0;gap:6px}
+[data-view=home] .guide .body h3{font-size:20px;letter-spacing:-.035em}
+[data-view=home] .guide .body .btn{background:transparent;color:#365c26;border:1px solid #dce4e2;border-radius:4px}
+[data-view=home] .events{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+[data-view=home] .event{border:1px solid #dce4e2;border-top:3px solid #83a94a;border-radius:6px;padding:18px;min-width:0}
+[data-view=home] .event .when{color:#4b6530}
+[data-view=home] .portal-how{margin-top:36px;padding:32px 0;background:#f2f5f3}
+[data-view=home] .steps li{border:0;background:transparent;border-radius:0;padding:10px 18px 10px 0;box-shadow:none}
+[data-view=home] .steps li::before{background:#d8eac4;color:#294238}
+header.top .wrap{max-width:1260px}
+@media(max-width:900px){
+[data-view=home] .brand-hero{height:clamp(350px,68vw,470px)}
+[data-view=home] .brand-copy{padding:24px 24px 88px;gap:10px}
+[data-view=home] .brand-copy h1{font-size:clamp(36px,7vw,54px)}
+[data-view=home] .brand-copy .lede{font-size:13px;max-width:430px}
+[data-view=home] .festival-caption{left:20px;bottom:15px;right:135px;max-width:65%}
+[data-view=home] .festival-controls{right:12px;bottom:18px;gap:3px}
+[data-view=home] .festival-controls button{width:27px;height:28px}
+[data-view=home] .portal-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+[data-view=home] #guides .guides{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+[data-view=home] .events{grid-template-columns:1fr}}
+@media(max-width:500px){
+[data-view=home] .brand-hero{height:355px}
+[data-view=home] .hero-image::after{background:linear-gradient(90deg,#07151da6,#07151d26),linear-gradient(0deg,#07151dda,transparent 40%)}
+[data-view=home] .brand-copy{padding:18px 20px 100px}
+[data-view=home] .brand-copy .eyebrow{font-size:10px}
+[data-view=home] .brand-copy h1{font-size:clamp(34px,9.2vw,44px)}
+[data-view=home] .brand-copy .lede{max-width:290px;line-height:1.5}
+.portal-hero-cta{padding:10px 14px;font-size:13px;gap:12px}
+[data-view=home] .festival-caption strong{font-size:13px}
+[data-view=home] .festival-caption small{font-size:10px}
+[data-view=home] .festival-caption #festival-status{font-size:9px}
+[data-view=home] .door{grid-template-columns:40px minmax(0,1fr);gap:4px 10px;padding:18px 0}
+[data-view=home] .door .door-icon{width:40px;height:40px;grid-row:1/3}
+[data-view=home] .door .btn{grid-column:2;grid-row:3;justify-self:start;padding:7px 12px;font-size:12px;margin:4px 0 0}
+[data-view=home] .door p{font-size:12px}
+[data-view=home] .portal-discover{padding:25px 0 0}
+.portal-category-icon{width:48px;height:48px}
+.portal-category-icon svg{width:24px;height:24px}
+.portal-category{font-size:11px;gap:6px}
+[data-view=home] .block{padding-top:28px}
+[data-view=home] .guide .body h3{font-size:17px}
+[data-view=home] .guide .body p{font-size:12px!important}
+[data-view=home] .sec-head{margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){.portal-category-icon{transition:none}}
 </style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
 <header class="top">
   <div class="wrap">
@@ -348,13 +439,13 @@ body::before{background:rgba(255,255,255,.92)}
 <!-- ============ GENERAL HOME ============ -->
 <div data-view="home">
   <section class="hero">
-    <div class="wrap home-shell">
+    <div class="home-shell">
       <div class="brand-hero">
         <div class="brand-copy">
           <p class="eyebrow"><span class="status-dot"></span> YOUR KOREA. RIGHT NOW.</p>
           <h1 data-t="homeTitle"></h1>
           <p class="lede" data-t="homeLede"></p>
-          <div class="hero-foot"><span>01 — BUSAN, KOREA</span><span aria-hidden="true">↗</span></div>
+          <a class="portal-hero-cta" href="#trip"><span data-t="doorTripCta"></span><span aria-hidden="true">→</span></a>
         </div>
         <div class="hero-image">
           <div class="asset-fallback" data-t="photoUnavailable"></div>
@@ -364,7 +455,7 @@ body::before{background:rgba(255,255,255,.92)}
           <div class="festival-progress" aria-hidden="true"><i id="festival-progress-bar"></i></div>
         </div>
       </div>
-      <div class="doors">
+      <div class="wrap portal-actions"><div class="doors">
         <a class="door" href="#trip"><span class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
           <span class="eyebrow muted" data-t="doorTripEyebrow"></span>
           <h3 data-t="doorTripTitle"></h3>
@@ -372,32 +463,33 @@ body::before{background:rgba(255,255,255,.92)}
           <span class="btn btn-lime"><span data-t="doorTripCta"></span> →</span>
         </a>
         
-      </div>
+      </div></div>
     </div>
   </section>
+  <section class="portal-discover"><div class="wrap"><div class="sec-head"><div><p class="eyebrow muted">EXPLORE BUSAN</p><h2 data-t="portalExplore"></h2></div><a href="#trip" class="portal-text-link" data-t="portalAll"></a></div><div id="portal-categories" class="portal-categories"></div></div></section>
 
-  <section class="block">
-    <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow muted" data-t="howEyebrow"></p><h2 data-t="howTitle"></h2></div></div>
-      <ol class="steps" id="home-steps"></ol>
-    </div>
-  </section>
+
 
   <section class="block" id="guides">
     <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow muted" data-t="guidesEyebrow"></p><h2 data-t="guidesTitle"></h2></div></div>
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="guidesEyebrow"></p><h2 data-t="portalGuideTitle"></h2></div></div>
       <div class="guides" id="guide-list"></div>
     </div>
   </section>
 
   <section class="block" id="events">
     <div class="wrap">
-      <div class="sec-head"><div><p class="eyebrow muted" data-t="eventsEyebrow"></p><h2><span data-t="eventsTitle"></span> <span class="sample" data-t="sampleTag"></span></h2></div></div>
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="eventsEyebrow"></p><h2><span data-t="portalEventsTitle"></span> <span class="sample" data-t="sampleTag"></span></h2></div></div>
       <label class="event-opts"><input type="checkbox" id="past-events"> <span data-t="pastEvents"></span></label><p class="note" data-t="eventNote"></p><div class="events" id="event-list"></div>
     </div>
   </section>
+  <section class="block portal-how">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow muted" data-t="howEyebrow"></p><h2 data-t="howTitle"></h2></div></div>
+      <ol class="steps" id="home-steps"></ol>
+    </div>
+  </section>
 </div>
-
 <!-- ============ TRAVELER ============ -->
 <div data-view="trip" hidden>
   <section class="hero hero-compact" id="plan">
@@ -719,7 +811,7 @@ body::before{background:rgba(255,255,255,.92)}
 "use strict";
 /* ---------- copy ---------- */
 const T={
-en:{festivalCurrent:"Ongoing · check official details",festivalUpcoming:"Upcoming · check official details",festivalArchive:"Archive photo · past edition",festivalUnconfirmed:"Festival photo · dates unconfirmed",festivalBusanSource:"Busan festival API",festivalKtoSource:"Korea Tourism Organization · TourAPI",festivalPause:"Pause slideshow",festivalPlay:"Resume slideshow",festivalPrevious:"Previous festival",festivalNext:"Next festival",mapTitle:"Your course on the map",mapFit:"Fit all stops",mapStart:"Start",mapStop:"Visit order",mapLine:"Approximate connection",mapFallback:"Map unavailable. Showing a schematic preview.",mapTilesError:"Map tiles could not load. Use the map links below.",mapGoogle:"Google Maps",mapFirst:"First stop",mapIssue:"Report a map issue",roleExperience:"Experience / workshop",roleExhibition:"Exhibition / museum",rolePlay:"Amusement / leisure",roleGoods:"Goods / souvenir shop",iexperience:"Experiences",iexhibition:"Exhibitions",iplay:"Amusement & leisure",igoods:"Goods & shopping",businessInfo:"Venue & offering details",offering:"Program / product name",price:"Price (KRW)",duration:"Visit duration (min)",venueAddress:"Public venue address",opening:"Opening hour (0–23)",closing:"Closing hour (1–24)",demoListingNote:"Demo only: saved on this browser, not published. Enter public venue coordinates to include it in recommendations.",venueEn:"Venue name (English)",venueKo:"Venue name (Korean)",listingActive:"Include in demo recommendations",offerSaved:"Demo venue saved in this browser",goodsNoCheckout:"Product display only; checkout is not connected.",offeringLink:"Official website / booking URL",staySetup:"Your stay, their next adventure",staySetupHelp:"Set your stay's starting point and suggested preferences. Each guest can change their own time and interests after scanning.",defaultTime:"Suggested duration",defaultTaste:"Suggested interest",exactStay:"Optional: exact public lodging location",exactStayHelp:"Use both map coordinates for your public lodging address. Without them the QR uses the neighborhood center.",partnerGuide:"Partner guide",partnerGuideHelp:"Learn how the NOWRO stay partnership works.",stayApprox:"Preview: neighborhood center, not the exact stay address.",stayExact:"Preview: uses the public lodging coordinates you entered.",stayInvalid:"Enter both valid Busan coordinates, or leave both blank.",navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
+en:{portalExplore:"Find your kind of Busan",portalAll:"Explore all →",portalGuideTitle:"Explore Busan by neighborhood",portalEventsTitle:"Festivals & events",festivalCurrent:"Ongoing · check official details",festivalUpcoming:"Upcoming · check official details",festivalArchive:"Archive photo · past edition",festivalUnconfirmed:"Festival photo · dates unconfirmed",festivalBusanSource:"Busan festival API",festivalKtoSource:"Korea Tourism Organization · TourAPI",festivalPause:"Pause slideshow",festivalPlay:"Resume slideshow",festivalPrevious:"Previous festival",festivalNext:"Next festival",mapTitle:"Your course on the map",mapFit:"Fit all stops",mapStart:"Start",mapStop:"Visit order",mapLine:"Approximate connection",mapFallback:"Map unavailable. Showing a schematic preview.",mapTilesError:"Map tiles could not load. Use the map links below.",mapGoogle:"Google Maps",mapFirst:"First stop",mapIssue:"Report a map issue",roleExperience:"Experience / workshop",roleExhibition:"Exhibition / museum",rolePlay:"Amusement / leisure",roleGoods:"Goods / souvenir shop",iexperience:"Experiences",iexhibition:"Exhibitions",iplay:"Amusement & leisure",igoods:"Goods & shopping",businessInfo:"Venue & offering details",offering:"Program / product name",price:"Price (KRW)",duration:"Visit duration (min)",venueAddress:"Public venue address",opening:"Opening hour (0–23)",closing:"Closing hour (1–24)",demoListingNote:"Demo only: saved on this browser, not published. Enter public venue coordinates to include it in recommendations.",venueEn:"Venue name (English)",venueKo:"Venue name (Korean)",listingActive:"Include in demo recommendations",offerSaved:"Demo venue saved in this browser",goodsNoCheckout:"Product display only; checkout is not connected.",offeringLink:"Official website / booking URL",staySetup:"Your stay, their next adventure",staySetupHelp:"Set your stay's starting point and suggested preferences. Each guest can change their own time and interests after scanning.",defaultTime:"Suggested duration",defaultTaste:"Suggested interest",exactStay:"Optional: exact public lodging location",exactStayHelp:"Use both map coordinates for your public lodging address. Without them the QR uses the neighborhood center.",partnerGuide:"Partner guide",partnerGuideHelp:"Learn how the NOWRO stay partnership works.",stayApprox:"Preview: neighborhood center, not the exact stay address.",stayExact:"Preview: uses the public lodging coordinates you entered.",stayInvalid:"Enter both valid Busan coordinates, or leave both blank.",navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
 heroTitle:"Busan by the sea, starting right where you are.",heroLede:"Tell us where you start and how much time you have. We build a walkable course, show travel time between stops, and hand you off to Korean maps.",
 startFrom:"Start from",stay:"My stay (QR)",gps:"Near me",area:"Choose area",privacy:"NOWRO does not save your GPS position on the server. Map tiles reveal the approximate viewed area to the map provider; external map links follow that provider’s privacy policy.",
 gpsWarn:"Location isn't available in this preview. Pick your area instead.",howLong:"How much time do you have?",interests:"What do you want to see?",pickAny:"pick any",
@@ -762,7 +854,7 @@ reportEyebrow:"Weekly report",reportTitle:"What a partner sees",scans:"QR scans 
 contactTitle:"Ask about joining",cName:"Your name",cStay:"Stay name",cContact:"Phone or email",cRooms:"Number of rooms",cSend:"Send inquiry",contactToast:"This is a prototype, so the inquiry was not sent.",
 footer1:"Design prototype. Places, hours and events are sample data; travel times are estimates from straight-line distance.",
 footer2:"Live version: places and events from Korea Tourism Organization TourAPI, travel times from a transit API."},
-ko:{festivalCurrent:"진행 중 · 공식 일정 확인",festivalUpcoming:"개최 예정 · 공식 일정 확인",festivalArchive:"지난 회차 자료사진",festivalUnconfirmed:"축제 자료사진 · 일정 미확인",festivalBusanSource:"부산광역시 축제 API",festivalKtoSource:"한국관광공사 TourAPI",festivalPause:"자동 전환 일시정지",festivalPlay:"자동 전환 재생",festivalPrevious:"이전 축제",festivalNext:"다음 축제",mapTitle:"지도에서 여행 코스 보기",mapFit:"전체 코스 보기",mapStart:"출발지",mapStop:"방문 순서",mapLine:"직선 연결",mapFallback:"지도를 불러오지 못해 약도를 표시합니다.",mapTilesError:"지도 배경을 불러오지 못했습니다. 아래 지도 링크를 이용하세요.",mapGoogle:"구글지도",mapFirst:"첫 방문지",mapIssue:"지도 오류 제보",roleExperience:"체험·공방",roleExhibition:"전시·박물관",rolePlay:"놀이시설·레저",roleGoods:"굿즈·기념품 판매점",iexperience:"체험·공방",iexhibition:"전시·박물관",iplay:"놀이시설·레저",igoods:"굿즈·쇼핑",businessInfo:"시설·상품 정보 관리",offering:"프로그램·상품명",price:"이용·판매 가격 (원)",duration:"예상 체류 시간 (분)",venueAddress:"공개 사업장 주소",opening:"시작 시간 (0~23시)",closing:"종료 시간 (1~24시)",demoListingNote:"테스트 전용: 이 브라우저에만 저장됩니다. 공개 사업장 좌표를 입력하면 추천 코스에 포함할 수 있습니다.",venueEn:"사업장 영문명",venueKo:"사업장 한글명",listingActive:"테스트 추천 코스에 포함",offerSaved:"이 브라우저에 테스트 장소를 저장했습니다",goodsNoCheckout:"상품 소개용이며 실제 결제는 연결되지 않았습니다.",offeringLink:"공식 홈페이지·예약 URL",staySetup:"우리 숙소 출발 코스 설정",staySetupHelp:"숙소 출발지와 기본 추천 조건을 설정하세요. 손님마다 QR을 열어 여행 시간과 관심사를 자유롭게 바꿀 수 있습니다.",defaultTime:"기본 추천 시간",defaultTaste:"기본 추천 관심사",exactStay:"숙소의 정확한 위치 설정 (선택)",exactStayHelp:"공개된 숙소 위치의 지도 좌표를 두 칸 모두 입력하세요. 입력하지 않으면 동네 중심을 사용합니다.",partnerGuide:"숙소 제휴 이용 안내",partnerGuideHelp:"나우로 숙소 제휴 서비스와 이용 방법을 확인하세요.",stayApprox:"테스트: 숙소 주소가 아닌 동네 중심에서 출발합니다.",stayExact:"테스트: 입력한 공개 숙소 위치에서 출발합니다.",stayInvalid:"부산 지역의 유효한 좌표를 두 칸 모두 입력하거나 비워주세요.",navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
+ko:{portalExplore:"취향대로 만나는 부산",portalAll:"전체 둘러보기 →",portalGuideTitle:"동네마다 다른 부산의 매력",portalEventsTitle:"부산의 축제와 행사",festivalCurrent:"진행 중 · 공식 일정 확인",festivalUpcoming:"개최 예정 · 공식 일정 확인",festivalArchive:"지난 회차 자료사진",festivalUnconfirmed:"축제 자료사진 · 일정 미확인",festivalBusanSource:"부산광역시 축제 API",festivalKtoSource:"한국관광공사 TourAPI",festivalPause:"자동 전환 일시정지",festivalPlay:"자동 전환 재생",festivalPrevious:"이전 축제",festivalNext:"다음 축제",mapTitle:"지도에서 여행 코스 보기",mapFit:"전체 코스 보기",mapStart:"출발지",mapStop:"방문 순서",mapLine:"직선 연결",mapFallback:"지도를 불러오지 못해 약도를 표시합니다.",mapTilesError:"지도 배경을 불러오지 못했습니다. 아래 지도 링크를 이용하세요.",mapGoogle:"구글지도",mapFirst:"첫 방문지",mapIssue:"지도 오류 제보",roleExperience:"체험·공방",roleExhibition:"전시·박물관",rolePlay:"놀이시설·레저",roleGoods:"굿즈·기념품 판매점",iexperience:"체험·공방",iexhibition:"전시·박물관",iplay:"놀이시설·레저",igoods:"굿즈·쇼핑",businessInfo:"시설·상품 정보 관리",offering:"프로그램·상품명",price:"이용·판매 가격 (원)",duration:"예상 체류 시간 (분)",venueAddress:"공개 사업장 주소",opening:"시작 시간 (0~23시)",closing:"종료 시간 (1~24시)",demoListingNote:"테스트 전용: 이 브라우저에만 저장됩니다. 공개 사업장 좌표를 입력하면 추천 코스에 포함할 수 있습니다.",venueEn:"사업장 영문명",venueKo:"사업장 한글명",listingActive:"테스트 추천 코스에 포함",offerSaved:"이 브라우저에 테스트 장소를 저장했습니다",goodsNoCheckout:"상품 소개용이며 실제 결제는 연결되지 않았습니다.",offeringLink:"공식 홈페이지·예약 URL",staySetup:"우리 숙소 출발 코스 설정",staySetupHelp:"숙소 출발지와 기본 추천 조건을 설정하세요. 손님마다 QR을 열어 여행 시간과 관심사를 자유롭게 바꿀 수 있습니다.",defaultTime:"기본 추천 시간",defaultTaste:"기본 추천 관심사",exactStay:"숙소의 정확한 위치 설정 (선택)",exactStayHelp:"공개된 숙소 위치의 지도 좌표를 두 칸 모두 입력하세요. 입력하지 않으면 동네 중심을 사용합니다.",partnerGuide:"숙소 제휴 이용 안내",partnerGuideHelp:"나우로 숙소 제휴 서비스와 이용 방법을 확인하세요.",stayApprox:"테스트: 숙소 주소가 아닌 동네 중심에서 출발합니다.",stayExact:"테스트: 입력한 공개 숙소 위치에서 출발합니다.",stayInvalid:"부산 지역의 유효한 좌표를 두 칸 모두 입력하거나 비워주세요.",navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
 heroTitle:"바다를 따라, 지금 있는 곳에서 시작하는 부산.",heroLede:"출발지와 시간만 알려주세요. 걸어서 이어지는 코스를 만들고, 장소 사이 이동 시간과 길찾기까지 연결해 드려요.",
 startFrom:"출발 위치",stay:"내 숙소 (QR)",gps:"현재 위치",area:"동네 선택",privacy:"NOWRO 서버에 GPS 위치를 저장하지 않습니다. 지도 배경을 불러올 때 지도 제공자에게 조회 지역이 전달될 수 있으며 외부 지도는 해당 서비스의 개인정보 정책이 적용됩니다.",
 gpsWarn:"이 미리보기에서는 위치를 쓸 수 없어요. 동네를 선택해 주세요.",howLong:"시간이 얼마나 있나요?",interests:"무엇을 보고 싶나요?",pickAny:"여러 개 선택",
@@ -977,7 +1069,7 @@ function renderStatic(){
   if(S.view==="partner-app") renderApp();
   if(S.view==="partner-login") renderLogin();
   $("#btn-more").textContent=S.nearAll?t("showLess"):t("showMore");
-  renderEvents();renderGuides();renderQr();festivalLabels();
+  renderEvents();renderGuides();renderQr();festivalLabels();renderPortalCategories();
 }
 function renderStart(){
   ["stay","gps","area"].forEach(m=>$("#start-"+m).setAttribute("aria-pressed",S.startMode===m?"true":"false"));
@@ -1321,6 +1413,9 @@ document.addEventListener("visibilitychange",()=>{festivalTick=Date.now()});
 setInterval(()=>{const now=Date.now(),delta=Math.min(1000,Math.max(0,now-festivalTick));festivalTick=now;if(document.hidden||currentView()!=="home"||festivalPaused||festivalLoading||festivalSlides.length<2)return;festivalElapsed+=delta;$("#festival-progress-bar").style.width=Math.min(100,festivalElapsed/600)+"%";if(festivalElapsed>=60000){resetFestivalClock();showFestival(festivalIndex+1);}},250);
 setInterval(()=>{if(!document.hidden&&currentView()==="home")loadFestivalSlides()},600000);
 
+const PORTAL_ICONS={ocean:'<path d="M2 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3M2 18c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/>',food:'<path d="M4 3v7a4 4 0 0 0 8 0V3M8 3v19M19 3c-3 4-3 8 0 9h2V3zM21 12v10"/>',culture:'<path d="M3 9 12 3l9 6M5 10h14M7 10v9M12 10v9M17 10v9M3 21h18"/>',night:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><path d="M17 3v6M14 6h6"/>',experience:'<path d="M13 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h2a3 3 0 0 0 3-3 9 9 0 0 0-8-9Z"/><circle cx="7" cy="10" r="1"/><circle cx="11" cy="6" r="1"/>',exhibition:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-5 4 3 4-5 4 6"/>',play:'<circle cx="12" cy="10" r="8"/><path d="M12 2v16M4 10h16M6 4l12 12M18 4 6 16M9 18l-3 4M15 18l3 4M6 22h12"/>',goods:'<path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 8V5a4 4 0 0 1 8 0v3"/>'};
+function renderPortalCategories(){$("#portal-categories").innerHTML=INTERESTS.map(k=>`<button class="portal-category" type="button" data-portal-interest="${k}"><span class="portal-category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PORTAL_ICONS[k]}</svg></span><span>${esc(t("i"+k))}</span></button>`).join("");}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-portal-interest]");if(!b)return;const k=b.dataset.portalInterest;if(!INTERESTS.includes(k))return;S.interests=new Set([k]);S.nearTag=k;S.nearAll=false;renderStatic();replan();go("trip");});
 /* ---------- boot ---------- */
 syncDemoVenues();applyEntry();bindAssets();renderStatic();
 suggest();
