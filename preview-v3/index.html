@@ -280,7 +280,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
 @media(max-width:900px){.top .wrap{height:60px;gap:6px}.brand-img{width:114px;height:34px}.top-right{gap:4px}.brand-hero{grid-template-columns:1fr;min-height:0;border-radius:20px}.brand-copy{padding:24px;gap:10px}.brand-copy h1{font-size:clamp(30px,9vw,46px)}.brand-copy .lede{font-size:14px}.hero-image{min-height:190px}.home-shell{padding-top:14px!important}.doors{grid-template-columns:1fr 1fr;gap:8px}.door{padding:13px;gap:7px;border-radius:16px}.door h3{font-size:18px;line-height:1.3}.door p{font-size:12px;line-height:1.55}.door .eyebrow{font-size:10px;letter-spacing:.02em}.door .btn{font-size:12px;padding:8px;white-space:normal}.door-icon{width:32px;height:32px}.door-icon svg{width:18px;height:18px}.guide .art{height:150px}.near{grid-template-columns:1fr 1fr}.place{padding:10px}.place .thumb{height:72px}.place .thumb.has-photo{height:96px}.place h3{font-size:15px}.place .row .btn{white-space:normal;font-size:12px;padding:7px 8px}.place .meta{font-size:12px;gap:4px}.section.block{padding-top:28px}}
 @media(max-width:350px){.near,.doors{grid-template-columns:1fr}.brand-img{width:90px}.top .wrap{padding-inline:10px}.lang button{padding:5px 7px}}
 
-</style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
+[data-view=home] .doors{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px}[data-view=home] .door-icon{grid-row:1/4}[data-view=home] .door .eyebrow,[data-view=home] .door h3,[data-view=home] .door p{grid-column:2}[data-view=home] .door .btn{grid-column:3;grid-row:1/4;align-self:center}.stay-setup{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.stay-setup input,.stay-setup select{width:100%;min-width:0}.stay-setup .qr-url{overflow-wrap:anywhere}.stay-setup .qr-mini{align-content:start;justify-items:center}.stay-setup .qr-mini h3,.stay-setup .qr-mini p{text-align:center}.stay-setup .coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stay-setup .qr-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}@media(max-width:720px){.stay-setup{grid-template-columns:1fr}[data-view=home] .door{grid-template-columns:auto minmax(0,1fr)}[data-view=home] .door .btn{grid-column:2;grid-row:auto;justify-self:start}}</style></head><body><div style="background:#172026;color:#bef264;text-align:center;font:600 12px system-ui;padding:6px 12px">NOWRO V3 · TEST PREVIEW / 테스트 버전 · 예시 데이터 · 실제 개인정보 입력 금지</div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#home" aria-label="NOWRO Korea · Home"><img class="brand-img" data-brand-asset="brand/logo.webp" alt="NOWRO — Your Korea. Right Now."><span class="brand-fallback" hidden><span class="logo-mark">N</span><span><b>NOWRO</b><small>YOUR KOREA. RIGHT NOW.</small></span></span><span class="version">V3</span></a>
@@ -288,7 +288,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
       <a href="#trip" class="strong" data-t="navStart"></a>
       <button type="button" data-scroll="guides" data-t="navGuides"></button>
       <button type="button" data-scroll="events" data-t="navEvents"></button>
-      <a href="#partners" data-t="navStays"></a>
+      
       <a href="#partner-login" class="back login-link" data-t="navLogin"></a>
     </nav>
     <nav class="links" data-for="trip" aria-label="Trip" hidden>
@@ -298,7 +298,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
     <nav class="links" data-for="partners" aria-label="Partners" hidden>
       <a href="#home" class="back">← <span data-t="navHome"></span></a>
       <button type="button" data-scroll="p-benefits" data-t="navBenefits"></button>
-      <button type="button" data-scroll="p-qr" data-t="navQr"></button>
+      <a href="#partner-app" data-t="navQr"></a>
       <button type="button" data-scroll="p-contact" data-t="navContact"></button>
       <a href="#partner-login" class="back login-link" data-t="navLogin"></a>
     </nav>
@@ -324,7 +324,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
       </div>
     </div>
   </div>
-<nav class="mobile-menu" id="mobile-menu" hidden aria-label="Mobile navigation"><a href="#home" data-t="navHome"></a><a href="#trip" data-t="navStart"></a><button type="button" data-home-scroll="guides" data-t="navGuides"></button><button type="button" data-home-scroll="events" data-t="navEvents"></button><a href="#partners" data-t="navStays"></a><a href="#partner-login" data-t="navLogin"></a><button type="button" data-logout="1" id="mobile-logout" data-t="logout" hidden></button></nav></header>
+<nav class="mobile-menu" id="mobile-menu" hidden aria-label="Mobile navigation"><a href="#home" data-t="navHome"></a><a href="#trip" data-t="navStart"></a><button type="button" data-home-scroll="guides" data-t="navGuides"></button><button type="button" data-home-scroll="events" data-t="navEvents"></button><a href="#partner-login" data-t="navLogin"></a><button type="button" data-logout="1" id="mobile-logout" data-t="logout" hidden></button></nav></header>
 
 <main>
 <!-- ============ GENERAL HOME ============ -->
@@ -351,12 +351,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
           <p class="muted" data-t="doorTripText"></p>
           <span class="btn btn-lime"><span data-t="doorTripCta"></span> →</span>
         </a>
-        <a class="door door-dark" href="#partners"><span class="door-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18L19 4H5L3 10Zm2 0v10h14V10M9 20v-6h6v6"/></svg></span>
-          <span class="eyebrow" data-t="doorStayEyebrow"></span>
-          <h3 data-t="doorStayTitle"></h3>
-          <p data-t="doorStayText"></p>
-          <span class="btn btn-ghost"><span data-t="doorStayCta"></span> →</span>
-        </a>
+        
       </div>
     </div>
   </section>
@@ -463,7 +458,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
       <h1 class="h1-sm" data-t="pTitle"></h1>
       <p class="lede" data-t="pLede"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
-        <button type="button" class="btn btn-lime" data-scroll="p-qr" data-t="pCta"></button>
+        <a href="#partner-app" class="btn btn-lime" data-t="myQr"></a>
         <button type="button" class="btn btn-ghost" data-scroll="p-contact" data-t="pCta2"></button>
       </div>
     </div>
@@ -483,7 +478,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
     </div>
   </section>
 
-  <section class="block" id="p-qr">
+  <section class="block" id="p-qr" hidden>
     <div class="wrap">
       <div class="stays">
         <div>
@@ -571,13 +566,19 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
       <div class="kpis" id="app-kpis"></div>
 
       <div id="app-stay" class="app-grid">
+<div class="panel stay-setup">
+<div><p class="eyebrow muted">NOWRO × STAY</p><h2 data-t="staySetup"></h2><p class="note" data-t="staySetupHelp"></p>
+<form class="auth-form" id="app-stay-form">
+<label><span data-t="stayName"></span><input id="app-stay-name" maxlength="40" required></label>
+<label><span data-t="stayArea"></span><select id="app-stay-area"></select></label>
+<label><span data-t="defaultTime"></span><select id="app-stay-time"></select></label>
+<label><span data-t="defaultTaste"></span><select id="app-stay-interest"></select></label>
+<details><summary data-t="exactStay"></summary><p class="note" data-t="exactStayHelp"></p><div class="coords"><label>Latitude<input id="app-stay-lat" type="number" step="any" min="34.9" max="35.5"></label><label>Longitude<input id="app-stay-lng" type="number" step="any" min="128.7" max="129.4"></label></div></details>
+<button type="submit" class="btn btn-lime" data-t="makeQr"></button></form></div>
+<div class="qr-mini"><h3 data-t="myQr"></h3><p class="muted" data-t="myQrText"></p><div class="qr-box" id="app-qr"></div><strong id="app-qr-name"></strong><p class="qr-url" id="app-qr-url"></p><p class="note" id="app-origin-note"></p><div class="qr-actions"><button type="button" class="btn btn-quiet btn-sm" id="app-qr-copy" data-t="copyLink"></button><button type="button" class="btn btn-lime btn-sm" id="btn-app-preview" data-t="previewGuest"></button></div></div>
+</div>
         <div class="panel"><h3 data-t="scans"></h3><svg class="chart" id="app-scan-chart" viewBox="0 0 420 200" role="img" aria-label="Scans per week"></svg></div>
-        <div class="panel qr-mini">
-          <h3 data-t="myQr"></h3>
-          <p class="muted" style="font-size:14px" data-t="myQrText"></p>
-          <div class="qr-box" id="app-qr"></div>
-          <button type="button" class="btn btn-lime btn-sm" id="btn-app-preview" data-t="previewGuest"></button>
-        </div>
+        <div class="panel"><h3 data-t="partnerGuide"></h3><p class="muted" data-t="partnerGuideHelp"></p><a class="btn btn-quiet" href="#partners" data-t="partnerGuide" style="margin-top:12px"></a></div>
         <div class="panel"><h3 data-t="topPlaces"></h3><div class="hbars" id="app-top-places"></div></div>
         <div class="panel"><h3 data-t="languages"></h3><div class="hbars" id="app-langs"></div></div>
       </div>
@@ -657,7 +658,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
     <strong style="color:var(--ink)">NOWRO KOREA</strong>
     <p data-t="footer1"></p>
     <p data-t="footer2"></p>
-    <p class="foot-links"><a href="#trip" data-t="navStart"></a><a href="#partners" data-t="navStays"></a><a href="#partner-login" data-t="navLogin"></a></p>
+    <p class="foot-links"><a href="#trip" data-t="navStart"></a><a href="#partner-login" data-t="navLogin"></a></p>
   </div>
 </footer>
 
@@ -678,7 +679,7 @@ body{margin:0} .top .wrap{gap:12px} .top-right{flex-shrink:0} .version{font-size
 "use strict";
 /* ---------- copy ---------- */
 const T={
-en:{navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
+en:{staySetup:"Your stay, their next adventure",staySetupHelp:"Set your stay's starting point and suggested preferences. Each guest can change their own time and interests after scanning.",defaultTime:"Suggested duration",defaultTaste:"Suggested interest",exactStay:"Optional: exact public lodging location",exactStayHelp:"Use both map coordinates for your public lodging address. Without them the QR uses the neighborhood center.",partnerGuide:"Partner guide",partnerGuideHelp:"Learn how the NOWRO stay partnership works.",stayApprox:"Preview: neighborhood center, not the exact stay address.",stayExact:"Preview: uses the public lodging coordinates you entered.",stayInvalid:"Enter both valid Busan coordinates, or leave both blank.",navPlan:"Plan",navEvents:"Events",navGuides:"Neighborhoods",navStays:"For stays",city:"Busan, Korea",
 heroTitle:"Busan by the sea, starting right where you are.",heroLede:"Tell us where you start and how much time you have. We build a walkable course, show travel time between stops, and hand you off to Korean maps.",
 startFrom:"Start from",stay:"My stay (QR)",gps:"Near me",area:"Choose area",privacy:"Your location stays on this screen. It is never sent to a server.",
 gpsWarn:"Location isn't available in this preview. Pick your area instead.",howLong:"How much time do you have?",interests:"What do you want to see?",pickAny:"pick any",
@@ -721,7 +722,7 @@ reportEyebrow:"Weekly report",reportTitle:"What a partner sees",scans:"QR scans 
 contactTitle:"Ask about joining",cName:"Your name",cStay:"Stay name",cContact:"Phone or email",cRooms:"Number of rooms",cSend:"Send inquiry",contactToast:"This is a prototype, so the inquiry was not sent.",
 footer1:"Design prototype. Places, hours and events are sample data; travel times are estimates from straight-line distance.",
 footer2:"Live version: places and events from Korea Tourism Organization TourAPI, travel times from a transit API."},
-ko:{navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
+ko:{staySetup:"우리 숙소 출발 코스 설정",staySetupHelp:"숙소 출발지와 기본 추천 조건을 설정하세요. 손님마다 QR을 열어 여행 시간과 관심사를 자유롭게 바꿀 수 있습니다.",defaultTime:"기본 추천 시간",defaultTaste:"기본 추천 관심사",exactStay:"숙소의 정확한 위치 설정 (선택)",exactStayHelp:"공개된 숙소 위치의 지도 좌표를 두 칸 모두 입력하세요. 입력하지 않으면 동네 중심을 사용합니다.",partnerGuide:"숙소 제휴 이용 안내",partnerGuideHelp:"나우로 숙소 제휴 서비스와 이용 방법을 확인하세요.",stayApprox:"테스트: 숙소 주소가 아닌 동네 중심에서 출발합니다.",stayExact:"테스트: 입력한 공개 숙소 위치에서 출발합니다.",stayInvalid:"부산 지역의 유효한 좌표를 두 칸 모두 입력하거나 비워주세요.",navPlan:"코스 짜기",navEvents:"행사",navGuides:"동네 가이드",navStays:"숙소 파트너",city:"부산 · 대한민국",
 heroTitle:"바다를 따라, 지금 있는 곳에서 시작하는 부산.",heroLede:"출발지와 시간만 알려주세요. 걸어서 이어지는 코스를 만들고, 장소 사이 이동 시간과 길찾기까지 연결해 드려요.",
 startFrom:"출발 위치",stay:"내 숙소 (QR)",gps:"현재 위치",area:"동네 선택",privacy:"위치는 이 화면에서만 쓰고 서버로 보내지 않습니다.",
 gpsWarn:"이 미리보기에서는 위치를 쓸 수 없어요. 동네를 선택해 주세요.",howLong:"시간이 얼마나 있나요?",interests:"무엇을 보고 싶나요?",pickAny:"여러 개 선택",
@@ -1141,6 +1142,11 @@ S.partners=[
  {name:"남포 스테이",type:"숙소",area:"남포",scans:57,ok:true}];
 S.lastSync="미연동 (예시)";
 function renderLogin(){["stay","shop"].forEach(r=>$("#role-"+r).setAttribute("aria-pressed",S.loginRole===r));}
+function validStayCoords(lat,lng){return lat!==null&&lng!==null&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=34.9&&lat<=35.5&&lng>=128.7&&lng<=129.4;}
+function partnerStayConfig(){let c;try{c=JSON.parse(localStorage.getItem("nowro-demo-stay-config")||"null")}catch(_){}return c&&AREAS.some(a=>a.id===c.area)?c:{name:lang==="ko"?STAY_DEMO.ko:STAY_DEMO.en,area:"gwangalli",budget:120,interest:"ocean",lat:null,lng:null};}
+function stayConfigUrl(c){const q=new URLSearchParams({stay:slug(c.name),area:c.area,name:c.name,demo:"1",lang,budget:String(c.budget),interest:c.interest});if(validStayCoords(c.lat,c.lng)){q.set("lat",String(c.lat));q.set("lng",String(c.lng));}return location.origin+"/trip?"+q;}
+function renderStaySetup(){const c=partnerStayConfig();$("#app-stay-name").value=c.name;$("#app-stay-area").innerHTML=AREAS.map(a=>`<option value="${a.id}">${esc(nm(a))}</option>`).join("");$("#app-stay-area").value=c.area;$("#app-stay-time").innerHTML=TIMES.map(m=>`<option value="${m}">${t("t"+m)}</option>`).join("");$("#app-stay-time").value=c.budget;$("#app-stay-interest").innerHTML=["all",...INTERESTS].map(i=>`<option value="${i}">${t(i==="all"?"all":"i"+i)}</option>`).join("");$("#app-stay-interest").value=c.interest;$("#app-stay-lat").value=c.lat??"";$("#app-stay-lng").value=c.lng??"";S.appQr=stayConfigUrl(c);$("#app-qr-name").textContent=c.name;$("#app-qr-url").textContent=S.appQr;$("#app-origin-note").textContent=t(validStayCoords(c.lat,c.lng)?"stayExact":"stayApprox");const box=$("#app-qr");box.innerHTML="";if(window.QRCode){try{new QRCode(box,{text:S.appQr,width:160,height:160,colorDark:"#10202F",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(_){box.textContent=t("qrFail")}}else box.textContent=t("qrFail");}
+$("#app-stay-form").addEventListener("submit",e=>{e.preventDefault();if(getSession()?.role!=="stay")return;const a=$("#app-stay-lat").value,b=$("#app-stay-lng").value;const c={name:$("#app-stay-name").value.trim(),area:$("#app-stay-area").value,budget:+$("#app-stay-time").value,interest:$("#app-stay-interest").value,lat:a===""?null:Number(a),lng:b===""?null:Number(b)};if(!c.name||((a!==""||b!=="")&&!validStayCoords(c.lat,c.lng))){toast(t("stayInvalid"));return;}try{localStorage.setItem("nowro-demo-stay-config",JSON.stringify(c));renderStaySetup();toast(t("savedInfo"));}catch(_){toast(t("saveFail"))}});
 function renderApp(){
   const ss=getSession(); if(!ss) return;
   const stay=ss.role==="stay";
@@ -1153,9 +1159,7 @@ function renderApp(){
   $("#app-kpis").innerHTML=k.map(([v,l,d])=>`<div class="kpi"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span><span class="d">${esc(d)}</span></div>`).join("");
   if(stay){
     renderReport("app-");
-    const box=$("#app-qr");box.innerHTML="";
-    const url=qrLink("ocean-breeze","gwangalli",STAY_DEMO.en);
-    if(window.QRCode){try{new QRCode(box,{text:url,width:160,height:160,colorDark:"#10202F",colorLight:"#ffffff"});}catch(_){box.textContent=t("qrFail");}}else box.textContent=t("qrFail");
+    renderStaySetup();
   } else {
     $("#coupon-text").placeholder=t("couponPh");
     $("#coupons").innerHTML=S.coupons.map((c,i)=>`<li><span>${esc(c.text)}</span><button type="button" class="toggle" data-coupon="${i}" aria-pressed="${c.on}">${c.on?t("on"):t("off")}</button></li>`).join("");
@@ -1180,7 +1184,8 @@ document.addEventListener("click",e=>{
   else if(b.dataset.approve){S.partners[+b.dataset.approve].ok=true;renderAdmin();toast("승인했어요");}
   else if(b.dataset.pause){S.partners[+b.dataset.pause].ok=false;renderAdmin();}
   else if(b.id==="btn-sync"){toast("API 미연동: 실제 동기화는 실행되지 않았습니다.");}
-  else if(b.id==="btn-app-preview"){S.stay={...STAY_DEMO};S.startMode="stay";replan();go("trip");}
+  else if(b.id==="btn-app-preview"&&getSession()?.role==="stay"){location.href=S.appQr;}
+  else if(b.id==="app-qr-copy"&&getSession()?.role==="stay"){if(navigator.clipboard)navigator.clipboard.writeText(S.appQr).then(()=>toast(t("copied")),()=>toast(t("copyFail")));else toast(t("copyFail"));}
 });
 $("#login-form").addEventListener("submit",e=>{e.preventDefault();const em=$("#login-email").value.trim();
   $("#login-pw").value="";toast(t("protoAuth"));});
@@ -1211,13 +1216,13 @@ function currentView(){const h=location.hash.slice(1);return VIEWS.includes(h)?h
 function route(){let v=currentView();const ss=getSession();
   if(v==="partner-app"&&!(ss&&ss.role!=="admin")){go("partner-login",undefined,true);return;}
   if(v==="admin"&&!(ss&&ss.role==="admin")){go("admin-login",undefined,true);return;}
-  if(v==="partner-login")renderLogin();if(v==="partner-app")renderApp();if(v==="admin")renderAdmin();
+  if(v==="partner-login"&&ss&&ss.role!=="admin"){go("partner-app",undefined,true);return;}if(v==="partner-login")renderLogin();if(v==="partner-app")renderApp();if(v==="admin")renderAdmin();
   document.querySelectorAll("[data-view]").forEach(el=>el.hidden=el.dataset.view!==v);document.querySelectorAll("[data-for]").forEach(el=>el.hidden=el.dataset.for!==v);
   $("#mobile-menu").hidden=true;$("#mobile-toggle").setAttribute("aria-expanded","false");$("#mobile-logout").hidden=!ss;S.view=v;window.scrollTo(0,0);}
 function go(v,params,replace=false){if(location.protocol==="file:"){if(location.hash.slice(1)===v)route();else location.hash=v;return;}const q=params||new URLSearchParams({lang});const url=PATHS[v]+"?"+q.toString();history[replace?"replaceState":"pushState"](null,"",url);route();}
 function applyEntry(){const q=new URLSearchParams(location.search), code=q.get("stay");if(!code)return;
   if(code==="ocean-breeze"&&q.get("demo")!=="1"){S.stay={...STAY_DEMO};S.area=S.stay.area;S.startMode="stay";}
-  else if(q.get("demo")==="1"&&AREAS.some(a=>a.id===q.get("area"))){const a=AREAS.find(a=>a.id===q.get("area"));const name=(q.get("name")||code).slice(0,40);S.stay={id:code,ko:name,en:name,lat:a.lat,lng:a.lng,area:a.id,sample:true};S.area=a.id;S.startMode="stay";}
+  else if(q.get("demo")==="1"&&AREAS.some(a=>a.id===q.get("area"))){const a=AREAS.find(a=>a.id===q.get("area"));const name=(q.get("name")||code).slice(0,40);const lat=q.has("lat")?Number(q.get("lat")):null,lng=q.has("lng")?Number(q.get("lng")):null;const exact=validStayCoords(lat,lng);S.stay={id:code,ko:name,en:name,lat:exact?lat:a.lat,lng:exact?lng:a.lng,area:a.id,sample:true};S.area=a.id;S.startMode="stay";const budget=Number(q.get("budget"));if(TIMES.includes(budget))S.budget=budget;const interest=q.get("interest");if(interest==="all")S.interests=new Set();else if(INTERESTS.includes(interest))S.interests=new Set([interest]);}
   else {$("#gps-warn").textContent=t("qrUnknown");$("#gps-warn").hidden=false;S.startMode="area";}
   if(currentView()!=="trip")go("trip",q,true);
 }
