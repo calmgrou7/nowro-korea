@@ -592,10 +592,13 @@ export function OfficialPlaces({
         })}
       </div>
       {matched.length > limit && (
-        <button onClick={() => setLimit((v) => v + 6)}>
-          {visitorText(lang, "더 보기", "Show more")} (
-          {Math.min(limit, matched.length)}/{matched.length})
-        </button>
+        <div className="places-more-wrap">
+          <button type="button" className="places-more-button" onClick={() => setLimit((v) => v + 6)}>
+            <span>{visitorText(lang, "장소 더 보기", "Show more places")}</span>
+            <span className="places-more-count">{Math.min(limit, matched.length)} / {matched.length}</span>
+            <span className="places-more-chevron" aria-hidden="true" />
+          </button>
+        </div>
       )}
       {splitByDate&&!loading&&<section className="upcoming-events" aria-label={visitorText(lang,'이어서 열리는 행사','Coming up')}>
         <div className="section-heading"><h3>{visitorText(lang,'이어서 열리는 행사','Coming up')}</h3><span>{upcoming.length}{visitorText(lang,'건',' events')}</span></div>
