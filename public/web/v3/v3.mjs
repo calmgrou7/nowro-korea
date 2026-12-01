@@ -1,4 +1,5 @@
 import {renderEssentials,bindEssentials} from './essentials.mjs';
+import {policyHtml} from '../policies.mjs';
 const params=new URLSearchParams(location.search),lang=(params.get('lang')==='en'||(!params.has('lang')&&location.pathname.startsWith('/en/')))?'en':'ko',en=lang==='en',view=params.get('view')||'home',kind=params.get('kind')||'all';
 const t=(ko,eng)=>en?eng:ko,href=(v='home',extra='')=>'?view='+v+'&lang='+lang+extra;
 const link=(v,label,extra='')=>'<a href="'+href(v,extra)+'">'+label+'</a>',external=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
@@ -80,7 +81,8 @@ html=hero+'<div class="content v3-content">'+section(t('어디를 찾아볼까�
 
 
 if(view==='routes')html='<div class="content v3-content">'+head(t('여행 코스','Travel routes'),t('내 조건에 맞는 추천 또는 주변 장소를 직접 골라 여행을 시작하세요.','Get suggestions for your preferences or choose nearby stops.'))+'<div class="grid two"><article class="info-card"><h2>'+t('내 조건으로 추천받기','Get route recommendations')+'</h2><p>'+t('출발지·시간·예산을 설정해 기존 나우로 추천 기능을 이용하세요.','Set your start, time and budget using NOWRO’s recommendation service.')+'</p><a class="button lime" href="/'+lang+'/?tab=ROUTES">'+t('추천 코스 만들기','Plan a route')+'</a></article><article class="info-card"><h2>'+t('주변 장소로 동선 만들기','Choose nearby stops')+'</h2><p>'+t('광안리와 LCT 대표 지점 주변에서 방문할 장소를 고르세요.','Choose places near representative points in Gwangalli or LCT.')+'</p><a class="button outline" href="../stay/?stay=gw-demo&lang='+lang+'">'+t('주변 장소 고르기','Choose places')+'</a></article></div></div>';
-if(view==='privacy'||view==='terms'||view==='help')html='<div class="content v3-content">'+head(t('나우로 이용 안내','Using NOWRO'),t('운영 서비스에서 계정·개인정보 안내와 이용 설정을 확인하세요.','Open the service for account, privacy information and preferences.'))+'<a class="button lime" href="/'+lang+'/?tab=TODAY&login=1">'+t('이용 안내·설정 열기','Open service settings')+'</a></div>';
+// Policy pages render their own text; the settings link is offered below it, not instead of it.
+if(view==='privacy'||view==='terms'||view==='help')html='<div class="content v3-content">'+head(view==='privacy'?t('개인정보 처리방침','Privacy policy'):view==='terms'?t('이용약관','Terms of use'):t('도움말·문의','Help & contact'),'')+policyHtml(view,en)+'<p><a class="button lime" href="/'+lang+'/?tab=TODAY&login=1">'+t('동의·계정 설정 열기','Open consent and account settings')+'</a></p></div>';
 if(view==='partner'||view==='submit'||view==='partner-apply')html='<div class="content v3-content">'+head(t('나우로 파트너 신청','Partner with NOWRO'),t('업체 정보를 등록하고 관리자 검토 후 여행객에게 소개하세요.','Submit your business information for review.'))+'<a class="button lime" href="/'+lang+'/?tab=TODAY&login=1&account=partner">'+t('로그인하고 업체 신청','Sign in and apply')+'</a></div>';
 html=html.replaceAll('날짜별 API 목록은 개편안 승인 후 연결합니다.','행사 목록에서 오늘과 예정 일정을 구분해 확인하세요.').replaceAll('Date-based API listings will be integrated after approval.','Use the event date filter to view current and upcoming events.');
 document.getElementById('main').innerHTML=html;
