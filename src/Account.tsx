@@ -116,10 +116,13 @@ export function Account({
           <button
             type="button"
             className="secondary"
-            disabled={busy}
+            disabled={busy || !status?.googleAuthUrl}
             onClick={() => {
+              // The sign-in host comes from the server's SUPABASE_URL setting.
+              if (!status?.googleAuthUrl) return;
               window.location.href =
-                "https://rpkvpbdzemesckzizybq.supabase.co/auth/v1/authorize?provider=google&redirect_to=" +
+                status.googleAuthUrl +
+                "&redirect_to=" +
                 encodeURIComponent(window.location.origin + "/");
             }}
           >

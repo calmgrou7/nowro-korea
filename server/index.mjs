@@ -311,6 +311,7 @@ export function createApp(store, options = {}) {
               s.role === "traveler" ||
               (s.role === "partner" && !!auth.account(s)),
             authConfigured: auth.enabled,
+            googleAuthUrl: auth.googleAuthUrl || null,
             authEmailMode: auth.redirect ? "link" : "code",
             dataBackend: "sqlite",
             retentionDays: 7,

@@ -57,6 +57,7 @@ export class AuthService {
         u.pathname !== "/"
       )
         throw new Error("INVALID_AUTH_URL");
+      this.googleAuthUrl = u.origin + "/auth/v1/authorize?provider=google";
     }
     this.clientFactory =
       clientFactory ||

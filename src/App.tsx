@@ -70,6 +70,7 @@ import { OfficialPlaces } from "./OfficialPlaces";
 import { SavedPlaces, resetSavedPlaceSession, readSavedPlaces, writeSavedPlaces, savedPlaceId } from "./SavedPlaces";
 import {savedRouteStatus} from '../shared/saved-route';
 import {shortenTrip} from '../shared/trip-edit';
+import {selectedConditions} from '../shared/selected-conditions';
 import { Boards } from "./Boards";
 import { RouteBenefits } from "./RouteBenefits";
 import {RouteCost,feeLabel} from './RouteCost';
@@ -481,7 +482,7 @@ export default function App() {
       setToast(chosen.some(r=>r.reason==='upcoming')?visitorText(lang,'선택한 행사는 아직 시작 전입니다. 카드에 표시된 시작일을 확인해주세요. 현재 동선은 지금 방문 가능한 장소로 만듭니다.','These events have not started yet. Check the start dates on the cards. This itinerary is for visiting now.'):visitorText(lang, "선택한 장소의 코스용 위치나 일정을 확인할 수 없어요. 다른 장소를 선택해주세요.", "These stops have no verified location or schedule. Choose another place."));
       return false;
     }
-    const conditions:Conditions={...c,mode:'selected',startAt:new Date().toISOString(),areaId:points[0].areaId,origin:points[0].point,requiredPlaceId:undefined,requiredPlaceIds:[...new Set(points.map(p=>p.id))],returnPoint:null,deadline:null,tripStart:'',tripEnd:'',children:false,accessible:false,diet:''};
+    const conditions:Conditions=selectedConditions(c,points);
     if(points.some(p=>p.planningEstimate)&&!conditions.allowPlanningEstimates){
       if(!window.confirm(visitorText(lang,'영업시간·요금 미확인 장소가 포함됩니다. 예상 동선으로 진행할까요?','Some stops have unverified hours and fees. Continue with an estimated itinerary?')))return false;
       conditions.allowPlanningEstimates=true;
