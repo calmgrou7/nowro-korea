@@ -469,9 +469,12 @@ export function createApp(store, options = {}) {
         case "GET /api/consent":
           out = store.db
             .prepare(
-              "SELECT version,analytics,location FROM consent WHERE user_id=?",
+              "SELECT version,location_version locationVersion,analytics,location FROM consent WHERE user_id=?",
             )
             .get(s.user_id) || { analytics: 0, location: 0 };
+          break;
+        case "GET /api/consent/history":
+          out = { history: store.consentHistory(s) };
           break;
         case "POST /api/events":
           out = store.event(s, body.name);

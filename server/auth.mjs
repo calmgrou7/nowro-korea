@@ -311,6 +311,7 @@ export class AuthService {
           "stamps",
           "reward_orders",
           "consent",
+          "consent_log",
           "events",
         ]) {
           this.store.db

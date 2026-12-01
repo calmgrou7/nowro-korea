@@ -15,6 +15,10 @@ import { calculate } from "../shared/engine.ts";
 import { initializeListings } from "./listings.mjs";
 import { initializeRewards, paidReceipt } from "./rewards.mjs";
 import { initializeBusinesses } from "./businesses.mjs";
+export const CONSENT_VERSIONS = {
+  analytics: "analytics-2026-11-08",
+  location: "location-2026-12-02",
+};
 export class ServiceError extends Error {
   constructor(code, status = 400) {
     super(code);
@@ -49,6 +53,11 @@ export class Store {
     initializeListings(this.db);
     initializeRewards(this.db);
     initializeBusinesses(this.db);
+    // Append-only consent history: every grant and withdrawal is kept with its
+    // policy version. The consent table only holds the current state.
+    this.db.exec("CREATE TABLE IF NOT EXISTS consent_log(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('analytics','location')),granted INTEGER NOT NULL,version TEXT NOT NULL,created TEXT NOT NULL)");
+    if (!this.db.prepare("SELECT 1 FROM pragma_table_info('consent') WHERE name='location_version'").get())
+      this.db.exec("ALTER TABLE consent ADD COLUMN location_version TEXT NOT NULL DEFAULT ''");
     for (const p of fixtures)
       this.db
         .prepare("INSERT OR IGNORE INTO places VALUES (?,?)")
@@ -192,7 +201,10 @@ export class Store {
   }
   save(s, body) {
     this.traveler(s);
-    const route = calculate(body.placeIds, body.conditions, this.catalog());
+    const conditions = this.hasLocationConsent(s.user_id)
+      ? body.conditions
+      : this.withoutDeviceLocation(body.conditions);
+    const route = calculate(body.placeIds, conditions, this.catalog());
     if (!route) throw new ServiceError("INFEASIBLE_ROUTE");
     route.schemaVersion = 2;
     route.placeSnapshots = this.catalog().filter(p => route.stops.some(stop => stop.placeId === p.id));
@@ -492,22 +504,72 @@ export class Store {
     };
   }
   setConsent(s, b) {
-    this.db
-      .prepare("INSERT OR REPLACE INTO consent VALUES (?,?,?,?,?)")
-      .run(
-        s.user_id,
-        "analytics-2026-11-08",
-        Number(!!b.analytics),
-        Number(!!b.location),
-        new Date().toISOString(),
-      );
-    if (!b.analytics)
-      this.db.prepare("DELETE FROM events WHERE user_id=?").run(s.user_id);
-    return {
-      version: "analytics-2026-11-08",
-      analytics: !!b.analytics,
-      location: !!b.location,
-    };
+    const analytics = !!b?.analytics,
+      location = !!b?.location,
+      now = new Date().toISOString();
+    return this.tx(() => {
+      const prev = this.db
+        .prepare("SELECT analytics,location FROM consent WHERE user_id=?")
+        .get(s.user_id);
+      const log = this.db.prepare("INSERT INTO consent_log VALUES (?,?,?,?,?,?)");
+      if (!prev || !!prev.analytics !== analytics)
+        log.run(randomUUID(), s.user_id, "analytics", Number(analytics), CONSENT_VERSIONS.analytics, now);
+      if (!prev || !!prev.location !== location)
+        log.run(randomUUID(), s.user_id, "location", Number(location), CONSENT_VERSIONS.location, now);
+      this.db
+        .prepare(
+          "INSERT INTO consent(user_id,version,analytics,location,updated,location_version) VALUES (?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET version=excluded.version,analytics=excluded.analytics,location=excluded.location,updated=excluded.updated,location_version=excluded.location_version",
+        )
+        .run(s.user_id, CONSENT_VERSIONS.analytics, Number(analytics), Number(location), now, CONSENT_VERSIONS.location);
+      if (!analytics)
+        this.db.prepare("DELETE FROM events WHERE user_id=?").run(s.user_id);
+      if (!location) this.forgetLocations(s.user_id);
+      return {
+        version: CONSENT_VERSIONS.analytics,
+        locationVersion: CONSENT_VERSIONS.location,
+        analytics,
+        location,
+      };
+    });
+  }
+  consentHistory(s) {
+    return this.db
+      .prepare("SELECT kind,granted,version,created FROM consent_log WHERE user_id=? ORDER BY created,rowid")
+      .all(s.user_id)
+      .map((r) => ({ ...r, granted: !!r.granted }));
+  }
+  hasLocationConsent(userId) {
+    return !!this.db.prepare("SELECT location FROM consent WHERE user_id=?").get(userId)?.location;
+  }
+  // A point is "known" when it is a district centre or a catalogue place, i.e.
+  // something the traveller picked from a list rather than a device position.
+  knownPoint(point) {
+    if (!point || !Number.isFinite(point.lat) || !Number.isFinite(point.lng)) return false;
+    const same = (p) => p && Math.abs(p.lat - point.lat) < 1e-6 && Math.abs(p.lng - point.lng) < 1e-6;
+    return areas.some((a) => same(a.point)) || this.catalog().some((p) => same(p.point));
+  }
+  // Without location consent, device coordinates are replaced by the district
+  // centre before anything is calculated or stored.
+  withoutDeviceLocation(conditions) {
+    if (!conditions || typeof conditions !== "object") return conditions;
+    const area = areas.find((a) => a.id === conditions.areaId);
+    const next = { ...conditions, originSource: "area" };
+    if (!this.knownPoint(conditions.origin) && area) next.origin = { ...area.point };
+    if (conditions.returnPoint && !this.knownPoint(conditions.returnPoint)) next.returnPoint = null;
+    return next;
+  }
+  forgetLocations(userId) {
+    const rows = this.db.prepare("SELECT id,data FROM trips WHERE user_id=?").all(userId);
+    const update = this.db.prepare("UPDATE trips SET data=? WHERE id=?");
+    for (const row of rows) {
+      const route = JSON.parse(row.data);
+      if (!route.conditions) continue;
+      const cleaned = this.withoutDeviceLocation(route.conditions);
+      if (JSON.stringify(cleaned) !== JSON.stringify(route.conditions)) {
+        route.conditions = cleaned;
+        update.run(JSON.stringify(route), row.id);
+      }
+    }
   }
   event(s, name) {
     if (!["recommend", "route_save", "place_view", "error"].includes(name))

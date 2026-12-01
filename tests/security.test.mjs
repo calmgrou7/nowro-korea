@@ -196,3 +196,45 @@ test("HTTP APIs enforce cookie isolation, CSRF, roles and disabled operator prev
     store.close();
   }
 });
+
+test("device coordinates are stored only with location consent and are removed when consent is withdrawn", () =>
+  setup((s) => {
+    const a = s.session();
+    const area = areas.find((x) => x.id === c.areaId);
+    const gps = { lat: area.point.lat + 0.00321, lng: area.point.lng - 0.00287 };
+    const read = (id) => JSON.parse(s.db.prepare("SELECT data FROM trips WHERE id=?").get(id).data).conditions;
+    // No consent: the device position is replaced by the district centre before storage.
+    const blind = s.save(a, { placeIds: ["g-beach"], conditions: { ...c, origin: gps, returnPoint: gps } });
+    assert.deepEqual(read(blind.id).origin, area.point);
+    assert.equal(read(blind.id).returnPoint, null);
+    assert.equal(read(blind.id).originSource, "area");
+    // With consent the chosen position is kept.
+    s.setConsent(a, { analytics: false, location: true });
+    const kept = s.save(a, { placeIds: ["g-beach"], conditions: { ...c, origin: gps } });
+    assert.deepEqual(read(kept.id).origin, gps);
+    // Withdrawal rewrites stored trips back to the district centre.
+    s.setConsent(a, { analytics: false, location: false });
+    assert.deepEqual(read(kept.id).origin, area.point);
+    assert.ok(!JSON.stringify(s.db.prepare("SELECT data FROM trips WHERE user_id=?").all(a.user_id)).includes(String(gps.lat)));
+  }));
+
+test("consent history is append-only with separate analytics and location versions", () =>
+  setup((s) => {
+    const a = s.session();
+    s.setConsent(a, { analytics: true, location: false });
+    s.setConsent(a, { analytics: true, location: true });
+    s.setConsent(a, { analytics: false, location: true });
+    s.setConsent(a, { analytics: false, location: true }); // no change, no new row
+    const h = s.consentHistory(a);
+    assert.deepEqual(
+      h.map((r) => [r.kind, r.granted]),
+      [["analytics", true], ["location", false], ["location", true], ["analytics", false]],
+    );
+    assert.ok(h.filter((r) => r.kind === "analytics").every((r) => r.version.startsWith("analytics-")));
+    assert.ok(h.filter((r) => r.kind === "location").every((r) => r.version.startsWith("location-")));
+    assert.ok(h.every((r) => !Number.isNaN(Date.parse(r.created))));
+    const current = s.db.prepare("SELECT analytics,location,location_version FROM consent WHERE user_id=?").get(a.user_id);
+    assert.equal(current.analytics, 0);
+    assert.equal(current.location, 1);
+    assert.match(current.location_version, /^location-/);
+  }));
