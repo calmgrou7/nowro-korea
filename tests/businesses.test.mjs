@@ -18,7 +18,7 @@ import {
 import { curatedEvents } from '../shared/curated-events.ts';
 const publicListings = db => allPublicListings(db).filter(row => !curatedEvents.some(event => event.id === row.id));
 
-const data = {
+const legacyData = {
   businessName: "Review workshop",
   areaId: "gwangalli",
   address: "Busan Suyeong-gu sample address",
@@ -50,6 +50,18 @@ const photo =
   readFileSync(new URL("../public/icon-192.png", import.meta.url)).toString(
     "base64",
   );
+const data = {
+  ...legacyData,
+  schemaVersion: 2,
+  category: "cafe",
+  blog: "",
+  hours: "Mon-Sat 10:00-18:00",
+  menu: "Coffee 5000 KRW",
+  publicPhone: "",
+  registrationImage: photo,
+  shopImages: [photo],
+  imageRights: true,
+};
 const listing = {
   ...data,
   kind: "experience",
@@ -246,7 +258,8 @@ test("Listings are tied to the approved business; revocation hides published ent
       approved: true,
       note: "Publication checked",
     });
-    assert.equal(publicListings(store.db).length, 1);
+    assert.equal(publicListings(store.db).length, 2); // approved shop page + checked listing
+    assert.ok(publicListings(store.db).some(r => r.id === "business-" + a.id));
     const b = submitBusiness(store, other, {
       data: { ...data, businessName: "Other business" },
     });
@@ -265,7 +278,7 @@ test("Listings are tied to the approved business; revocation hides published ent
       note: "Business ownership no longer verified.",
     });
     assert.equal(store.session(owner.id).role, "traveler");
-    assert.equal(publicListings(store.db).length, 0);
+    assert.deepEqual(publicListings(store.db).map(r => r.id), ["business-" + b.id]); // only the other, still-approved shop
     assert.throws(
       () =>
         reviewListing(store, admin, {
@@ -292,10 +305,10 @@ test("Listings are tied to the approved business; revocation hides published ent
         }),
       /BUSINESS_IDENTITY_MISMATCH/,
     );
-    assert.equal(
-      publicListings(store.db).length,
-      0,
-      "Reapproval must not silently republish archived listings",
+    assert.deepEqual(
+      publicListings(store.db).map((r) => r.id).sort(),
+      ["business-" + a.id, "business-" + b.id].sort(),
+      "Reapproval republishes only the freshly reviewed shop page, never archived listings",
     );
   } finally {
     store.close();
@@ -362,6 +375,26 @@ test("Business HTTP routes reject guests, CSRF and non-admin review without leak
     );
   } finally {
     await new Promise((resolve) => server.close(resolve));
+    store.close();
+  }
+});
+
+test("applications without the registration certificate, shop photos and photo rights are rejected whatever the version field says", () => {
+  const store = new Store();
+  try {
+    const owner = member(store);
+    for (const version of [undefined, 1, "2", 3])
+      assert.throws(
+        () => submitBusiness(store, owner, { data: { ...legacyData, schemaVersion: version } }),
+        /BUSINESS_APPLICATION_OUTDATED/,
+      );
+    const { registrationImage, ...noCertificate } = data;
+    assert.throws(() => submitBusiness(store, owner, { data: noCertificate }), /INVALID_BUSINESS_IMAGE/);
+    assert.throws(() => submitBusiness(store, owner, { data: { ...data, shopImages: [] } }), /BUSINESS_IMAGES_REQUIRED/);
+    assert.throws(() => submitBusiness(store, owner, { data: { ...data, imageRights: false } }), /BUSINESS_IMAGES_REQUIRED/);
+    assert.equal(ownBusiness(store, owner), null);
+    assert.equal(submitBusiness(store, owner, { data }).status, "pending");
+  } finally {
     store.close();
   }
 });

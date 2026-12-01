@@ -82,7 +82,10 @@ function validate(input) {
       fail("INVALID_BUSINESS_WEBSITE");
   }
   if (input.consent !== true) fail("BUSINESS_CONSENT_REQUIRED");
-  if (input.schemaVersion === 2) {
+  // Every new application must carry the registration certificate, shop photos
+  // and photo rights. Older form versions can no longer skip those checks.
+  if (input.schemaVersion !== 2) fail("BUSINESS_APPLICATION_OUTDATED");
+  {
     for (const [key,min,max] of [['hours',2,1000],['menu',2,2000],['publicPhone',0,50],['blog',0,500]]) {
       if(typeof input[key]!=='string'||input[key].trim().length<min||input[key].length>max) fail('INVALID_BUSINESS_APPLICATION');
       data[key]=input[key].trim();
