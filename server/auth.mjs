@@ -24,14 +24,15 @@ export class AuthService {
       ),
     );
     this.enabled = !!(env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY);
-    // Authorization is server-side only. The allowlist may be overridden in
-    // deployment, while keeping the requested NOWRO master account as the
-    // safe default for this project.
+    // Authorization is server-side only. Admin accounts come solely from the
+    // MASTER_ADMIN_EMAILS deployment setting; there is no built-in default, and
+    // an account removed from the list loses the admin role at its next check.
     this.masterAdmins = new Set(
-      (env.MASTER_ADMIN_EMAILS || "chaeumpartners07@gmail.com")
+      String(env.MASTER_ADMIN_EMAILS || "")
         .split(",")
-        .map((v) => this.email(v))
-        .filter(Boolean),
+        .map((v) => v.trim())
+        .filter(Boolean)
+        .map((v) => this.email(v)),
     );
     this.redirect = env.PUBLIC_APP_URL || null;
     if (this.redirect) {
@@ -274,11 +275,7 @@ export class AuthService {
         .prepare("SELECT user_id FROM auth_accounts WHERE auth_id=?")
         .get(user.id);
       const target = existing?.user_id || s.user_id;
-      if (this.masterAdmins.has(email)) {
-        this.store.db
-          .prepare("UPDATE users SET role='admin' WHERE id=?")
-          .run(target);
-      }
+      this.syncAdminRole(target, email);
       if (target !== s.user_id) {
         if (
           this.store.db
@@ -384,7 +381,40 @@ export class AuthService {
       !checked.data.user.email_confirmed_at
     )
       throw new ServiceError("AUTH_SESSION_EXPIRED", 401);
+    this.syncAdminRole(s.user_id, this.account(s).email);
     return this.store.session(s.id);
+  }
+  // Grants admin to allowlisted accounts and revokes it from everyone else.
+  // A revoked admin falls back to partner when an approved business
+  // application exists, otherwise to traveler.
+  syncAdminRole(userId, email) {
+    const row = this.store.db
+      .prepare("SELECT role FROM users WHERE id=?")
+      .get(userId);
+    if (!row) return;
+    if (this.masterAdmins.has(email)) {
+      if (row.role !== "admin")
+        this.store.db
+          .prepare("UPDATE users SET role='admin' WHERE id=?")
+          .run(userId);
+      return;
+    }
+    if (row.role !== "admin") return;
+    const approved = this.store.db
+      .prepare(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='business_applications'",
+      )
+      .get()
+      ? this.store.db
+          .prepare(
+            "SELECT 1 FROM business_applications WHERE owner_id=? AND status='approved'",
+          )
+          .get(userId)
+      : null;
+    this.store.db
+      .prepare("UPDATE users SET role=? WHERE id=?")
+      .run(approved ? "partner" : "traveler", userId);
+    this.store.audit(userId, "admin_role_revoked", {});
   }
   async logout(s) {
     const row = this.store.db

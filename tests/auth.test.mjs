@@ -5,7 +5,7 @@ import { AuthService } from "../server/auth.mjs";
 import { createApp } from "../server/index.mjs";
 import { testPayment, rewardProgress } from "../server/rewards.mjs";
 import { parseAuthLink } from "../shared/auth-link.ts";
-function fixture() {
+function fixture(extraEnv = {}) {
   const store = new Store(),
     users = new Map(),
     sessions = new Map();
@@ -69,6 +69,7 @@ function fixture() {
     env: {
       SUPABASE_URL: "https://test.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "publishable-test",
+      ...extraEnv,
     },
     clientFactory,
   });
@@ -460,4 +461,20 @@ test("HTTP auth cookies are HttpOnly, tokens never returned, CSRF and disabled p
     await new Promise((r) => server.close(r));
     f.store.close();
   }
+});
+
+test("admin role comes only from MASTER_ADMIN_EMAILS and is revoked when an account leaves the list", async () => {
+  const none = fixture();
+  const plain = await none.auth.verify(none.store.session(), { email: "boss@example.com", code: "123456" });
+  assert.equal(plain.role, "traveler", "no built-in default admin");
+  const f = fixture({ MASTER_ADMIN_EMAILS: " Boss@Example.com , ops@example.com" });
+  const boss = await f.auth.verify(f.store.session(), { email: "boss@example.com", code: "123456" });
+  assert.equal(boss.role, "admin");
+  const other = await f.auth.verify(f.store.session(), { email: "guest@example.com", code: "123456" });
+  assert.equal(other.role, "traveler");
+  // Remove boss from the allowlist: the next session check revokes the role.
+  f.auth.masterAdmins = new Set(["ops@example.com"]);
+  const checked = await f.auth.validate(f.store.session(boss.id));
+  assert.equal(checked.role, "traveler");
+  assert.ok(f.store.db.prepare("SELECT 1 FROM audit WHERE event='admin_role_revoked' AND actor=?").get(boss.user_id));
 });
