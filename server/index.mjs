@@ -1,4 +1,4 @@
-import {homepageRequest,v3Api} from './v3-home.mjs';
+import {homepageRequest,homepageFile,v3Api} from './v3-home.mjs';
 import {shopOffers,saveMenu,saveShopCoupon,setShopCouponStatus,publicShopOffers,issueShopCoupon,redeemShopCoupon} from './shop-offers.mjs';
 import {distinctEvents} from '../shared/event-identity.ts';
 import http from "node:http";
@@ -87,7 +87,7 @@ export function createApp(store, options = {}) {
       }
       if (!url.pathname.startsWith("/api/")) {
         const root = resolve("dist");
-        let file = homepageRequest(url)?resolve(root,"web/v3/index.html"):resolve(root, "." + decodeURIComponent(url.pathname));
+        let file = homepageRequest(url)?resolve(root,homepageFile()):resolve(root, "." + decodeURIComponent(url.pathname));
         if(existsSync(file)&&statSync(file).isDirectory()&&file.startsWith(resolve(root,"web")+sep))file=resolve(file,"index.html");
         if (file !== root && !file.startsWith(root + sep))
           throw new ServiceError("NOT_FOUND", 404);

@@ -14,6 +14,7 @@ export function openApiSources() {
   return Object.entries(SOURCES).map(([id, source]) => ({ id, name: source.name, endpoint: source.endpoint, website: ({foodie:'https://www.data.go.kr/data/15063507/openapi.do',exhibitions:'https://www.data.go.kr/data/15063737/openapi.do',ocean:'https://www.data.go.kr/data/15063564/openapi.do',festivals:'https://www.data.go.kr/data/15063500/openapi.do',theatre:'https://busandabom.net/',kor:'https://korean.visitkorea.or.kr/',eng:'https://english.visitkorea.or.kr/'}[id]), configured: Boolean(process.env[source.key]) }));
 }
 
+export const MAX_TOURISM_PAGES = 10;
 const cache = new Map();
 const pending = new Map();
 export async function festivalHero() {
@@ -53,12 +54,28 @@ async function loadOpenApi(type, params = {}) {
   const tourism = type === 'kor' || type === 'eng';
   const query = new URLSearchParams({ [tourism ? 'serviceKey' : 'ServiceKey']: serviceKey, numOfRows: tourism || type === 'festivals' ? "100" : "30", pageNo: "1", ...(tourism ? { MobileOS: 'ETC', MobileApp: 'NOWRO', _type: 'json', areaCode: '6' } : { resultType: 'json' }) });
   if (params.res_no) query.set('res_no', params.res_no);
-  const response = await fetch(`${source.endpoint}/${operations[type]}?${query}`, { signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`OPEN_API_${response.status}`);
-  const payload = await response.json();
-  const code = payload.resultCode || payload.response?.header?.resultCode;
-  if (code && !['00', '0000'].includes(String(code))) throw new Error('OPEN_API_REQUEST_REJECTED');
-  const body = payload?.response?.body || Object.values(payload)[0] || payload;
-  const items = body?.items?.item || body?.items || body?.item || [];
-  return { source: { id: type, name: source.name, endpoint: source.endpoint, configured: true }, items: Array.isArray(items) ? items : [items], configured: true, status: 'ok', updatedAt: new Date().toISOString() };
+  const page = async (pageNo) => {
+    query.set('pageNo', String(pageNo));
+    const response = await fetch(`${source.endpoint}/${operations[type]}?${query}`, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`OPEN_API_${response.status}`);
+    const payload = await response.json();
+    const code = payload.resultCode || payload.response?.header?.resultCode;
+    if (code && !['00', '0000'].includes(String(code))) throw new Error('OPEN_API_REQUEST_REJECTED');
+    const body = payload?.response?.body || Object.values(payload)[0] || payload;
+    const items = body?.items?.item || body?.items || body?.item || [];
+    return { items: Array.isArray(items) ? items : items ? [items] : [], total: Number(body?.totalCount) || 0 };
+  };
+  const first = await page(1);
+  let items = first.items;
+  // TourAPI returns 100 records per page; Busan has several hundred, so keep
+  // paging (bounded) until every record is in, instead of stopping at 100.
+  if (tourism && first.total > items.length) {
+    const pages = Math.min(Math.ceil(first.total / 100), MAX_TOURISM_PAGES);
+    for (let n = 2; n <= pages; n++) {
+      const next = await page(n);
+      if (!next.items.length) break;
+      items = items.concat(next.items);
+    }
+  }
+  return { source: { id: type, name: source.name, endpoint: source.endpoint, configured: true }, items, total: first.total || items.length, configured: true, status: 'ok', updatedAt: new Date().toISOString() };
 }

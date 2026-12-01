@@ -19,6 +19,9 @@ services:
         value: public-demo
       - key: ENABLE_LOCAL_OPERATOR_PREVIEW
         value: false
+      # Switch to v4 only after the new homepage is approved.
+      - key: HOMEPAGE_VERSION
+        value: v3
       - key: DATA_DIR
         value: /var/data/nowro
       - key: SUPABASE_URL
