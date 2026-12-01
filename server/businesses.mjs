@@ -204,12 +204,17 @@ export function reviewBusiness(store, s, body) {
         now,
         row.id,
       );
-    if (body.action !== "reject") {
-      store.db
-        .prepare("UPDATE users SET role=?,place_id=NULL WHERE id=?")
-        .run(body.action === "approve" ? "partner" : "traveler", row.owner_id);
-    }
     const approvedData=JSON.parse(row.data);
+    if (body.action !== "reject") {
+      // Approval links the owner to the shop page published below, so the
+      // owner can manage that shop's menu and coupons and redeem them.
+      const linked = body.action === "approve" && approvedData.schemaVersion === 2 ? "business-" + row.id : null;
+      store.db
+        .prepare("UPDATE users SET role=?,place_id=? WHERE id=?")
+        .run(body.action === "approve" ? "partner" : "traveler", linked, row.owner_id);
+    }
+    if (body.action === "revoke")
+      store.db.prepare("UPDATE shop_coupons SET status='paused',updated=? WHERE place_id=?").run(now, "business-" + row.id);
     if(body.action==='approve' && approvedData.schemaVersion===2){
       const d=approvedData;
       // Explicit public allowlist: never copy the certificate or review contacts.

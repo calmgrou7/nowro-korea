@@ -1,4 +1,5 @@
 import {homepageRequest,v3Api} from './v3-home.mjs';
+import {shopOffers,saveMenu,saveShopCoupon,setShopCouponStatus,publicShopOffers,issueShopCoupon,redeemShopCoupon} from './shop-offers.mjs';
 import {distinctEvents} from '../shared/event-identity.ts';
 import http from "node:http";
 import { readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
@@ -304,6 +305,7 @@ export function createApp(store, options = {}) {
               role: s.role,
               authenticated: !!auth.account(s),
               email: auth.account(s)?.email || null,
+              shopLinked: s.role === "partner" && String(s.place_id || "").startsWith("business-"),
             },
             canTravel:
               s.role === "traveler" ||
@@ -432,6 +434,27 @@ export function createApp(store, options = {}) {
         case "POST /api/trips/delete":
           store.deleteTrip(s, body.id);
           out = { ok: true };
+          break;
+        case "GET /api/shop/offers":
+          out = shopOffers(store, s);
+          break;
+        case "POST /api/shop/menu":
+          out = saveMenu(store, s, body);
+          break;
+        case "POST /api/shop/coupons":
+          out = saveShopCoupon(store, s, body);
+          break;
+        case "POST /api/shop/coupons/status":
+          out = setShopCouponStatus(store, s, body);
+          break;
+        case "GET /api/shop/public-offers":
+          out = publicShopOffers(store, url.searchParams.get("placeId"));
+          break;
+        case "POST /api/shop/coupons/issue":
+          out = issueShopCoupon(store, s, body.couponId);
+          break;
+        case "POST /api/shop/coupons/redeem":
+          out = redeemShopCoupon(store, s, body);
           break;
         case "POST /api/coupons/issue":
           out = store.issue(s, body.couponId);

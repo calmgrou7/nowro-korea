@@ -58,6 +58,7 @@ import { MerchantListings, PublicListings, ListingDetail } from "./Listings";
 import { Shop, CompletionRewards, AdminRewards } from "./Rewards";
 import { Account } from "./Account";
 import { BusinessApplicationPanel, AdminBusinesses } from "./Businesses";
+import { ShopOffers } from "./ShopOffers";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { useTabNavigation } from "./AppNavigation";
 import { Modal } from "./Modal";
@@ -1246,6 +1247,9 @@ export default function App() {
               business={operator?.business}
             />
             </div>
+            {role === "partner" && status?.session?.shopLinked && (
+              <ShopOffers ko={lang === "ko"} />
+            )}
             <div hidden={role==='admin' && adminPage!=='rewards'}>
             {role === "admin" && <AdminRewards lang={lang} />}
             </div>

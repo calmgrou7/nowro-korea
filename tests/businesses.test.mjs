@@ -200,7 +200,7 @@ test("Human ownership confirmation, stale-review protection, rejection and resub
     const approved = reviewBusiness(store, admin, decision(revised));
     assert.equal(approved.status, "approved");
     assert.equal(store.session(owner.id).role, "partner");
-    assert.equal(store.session(owner.id).place_id, null);
+    assert.equal(store.session(owner.id).place_id, "business-" + a.id);
     assert.throws(
       () => reviewBusiness(store, admin, decision(revised)),
       /BUSINESS_REVIEW_STALE/,

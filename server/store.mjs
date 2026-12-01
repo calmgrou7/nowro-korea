@@ -15,6 +15,7 @@ import { calculate } from "../shared/engine.ts";
 import { initializeListings } from "./listings.mjs";
 import { initializeRewards, paidReceipt } from "./rewards.mjs";
 import { initializeBusinesses } from "./businesses.mjs";
+import { initializeShopOffers } from "./shop-offers.mjs";
 export const CONSENT_VERSIONS = {
   analytics: "analytics-2026-11-08",
   location: "location-2026-12-02",
@@ -53,6 +54,7 @@ export class Store {
     initializeListings(this.db);
     initializeRewards(this.db);
     initializeBusinesses(this.db);
+    initializeShopOffers(this.db);
     // Append-only consent history: every grant and withdrawal is kept with its
     // policy version. The consent table only holds the current state.
     this.db.exec("CREATE TABLE IF NOT EXISTS consent_log(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('analytics','location')),granted INTEGER NOT NULL,version TEXT NOT NULL,created TEXT NOT NULL)");
