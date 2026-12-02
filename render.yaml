@@ -19,9 +19,8 @@ services:
         value: public-demo
       - key: ENABLE_LOCAL_OPERATOR_PREVIEW
         value: false
-      # Set in the Render dashboard (v4 = new homepage). sync:false so a Blueprint
-      # sync never overwrites the dashboard value.
-      - key: HOMEPAGE_VERSION
+      # The v4 homepage is the default. Set HOME_ROLLBACK_V3=1 to serve v3 again.
+      - key: HOME_ROLLBACK_V3
         sync: false
       - key: DATA_DIR
         value: /var/data/nowro

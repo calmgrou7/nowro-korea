@@ -1,8 +1,10 @@
 import {fetchOpenApi} from './busan-openapi.mjs';
 import {kopisPerformances} from './kopis.mjs';
 const sources={kor:'kor',eng:'eng',festival:'festivals',performance:'performance',exhibition:'exhibitions',experience:'ocean'};
-// HOMEPAGE_VERSION=v4 serves the new homepage; anything else keeps v3.
-export function homepageFile(env=process.env){return String(env.HOMEPAGE_VERSION||'').trim().toLowerCase()==='v4'?'web/v4/index.html':'web/v3/index.html';}
+// The v4 homepage is the default. The old HOMEPAGE_VERSION setting is ignored
+// on purpose (a stale dashboard value of v3 must not hide v4). To roll back to
+// the v3 homepage without a code change, set HOME_ROLLBACK_V3=1.
+export function homepageFile(env=process.env){return ['1','true','yes'].includes(String(env.HOME_ROLLBACK_V3||'').trim().toLowerCase())?'web/v3/index.html':'web/v4/index.html';}
 export function homepageRequest(url){
  return ['/', '/ko/', '/en/'].includes(url.pathname)&&![...url.searchParams.keys()].some(k=>!['lang','utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].includes(k));
 }

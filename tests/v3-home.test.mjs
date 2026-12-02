@@ -10,7 +10,8 @@ test('v3 relay rejects unknown feeds and non-read requests',async()=>{
  await v3Api({method:'GET'},new URL('https://site/api/v3/listings?source=https://evil'),send);assert.equal(code,400);
  await v3Api({method:'POST'},new URL('https://site/api/stay-nearby?area=lct'),send);assert.equal(code,405);
 });
-test('built homepage serves v3 while old routes and module MIME remain functional',async()=>{
+test('HOME_ROLLBACK_V3=1 serves v3 while old routes and module MIME remain functional',async()=>{
+ const rb=process.env.HOME_ROLLBACK_V3;process.env.HOME_ROLLBACK_V3='1';
  const server=createApp(new Store());await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port;
  try{
@@ -19,16 +20,16 @@ test('built homepage serves v3 while old routes and module MIME remain functiona
  const mod=await fetch(origin+'/web/v3/v3.mjs');assert.match(mod.headers.get('content-type'),/javascript/);
  assert.match(await mod.text(),/Open travel routes/);
  assert.equal((await fetch(origin+'/api/health')).status,200);
- }finally{server.closeAllConnections();await new Promise(r=>server.close(r));}
+ }finally{server.closeAllConnections();await new Promise(r=>server.close(r));if(rb===undefined)delete process.env.HOME_ROLLBACK_V3;else process.env.HOME_ROLLBACK_V3=rb;}
 });
 
-test('HOMEPAGE_VERSION=v4 serves the new homepage; default stays v3',async()=>{
+test('v4 is the default homepage; a stale HOMEPAGE_VERSION=v3 cannot hide it; HOME_ROLLBACK_V3=1 rolls back',async()=>{
  const {homepageFile}=await import('../server/v3-home.mjs');
- assert.equal(homepageFile({}),'web/v3/index.html');
- assert.equal(homepageFile({HOMEPAGE_VERSION:'v4'}),'web/v4/index.html');
- assert.equal(homepageFile({HOMEPAGE_VERSION:'v9'}),'web/v3/index.html');
- for(const v of ["V4"," v4 ","v4\n"])assert.equal(homepageFile({HOMEPAGE_VERSION:v}),'web/v4/index.html');
- const before=process.env.HOMEPAGE_VERSION;process.env.HOMEPAGE_VERSION='v4';
+ assert.equal(homepageFile({}),'web/v4/index.html');
+ assert.equal(homepageFile({HOMEPAGE_VERSION:'v3'}),'web/v4/index.html');
+ for(const v of ['1','true',' YES '])assert.equal(homepageFile({HOME_ROLLBACK_V3:v}),'web/v3/index.html');
+ for(const v of ['','0','no'])assert.equal(homepageFile({HOME_ROLLBACK_V3:v}),'web/v4/index.html');
+ const before=process.env.HOMEPAGE_VERSION,rb=process.env.HOME_ROLLBACK_V3;process.env.HOMEPAGE_VERSION='v3';delete process.env.HOME_ROLLBACK_V3;
  const server=createApp(new Store());await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port;
  try{
@@ -42,7 +43,7 @@ test('HOMEPAGE_VERSION=v4 serves the new homepage; default stays v3',async()=>{
   assert.equal((await fetch(origin+'/web/policies.mjs')).status,200);
   assert.equal((await fetch(origin+'/web/v4/images/hero.webp')).status,200);
   assert.match(await (await fetch(origin+'/ko/?tab=ROUTES')).text(),/id="root"/);
- }finally{server.closeAllConnections();await new Promise(r=>server.close(r));if(before===undefined)delete process.env.HOMEPAGE_VERSION;else process.env.HOMEPAGE_VERSION=before;}
+ }finally{server.closeAllConnections();await new Promise(r=>server.close(r));if(before===undefined)delete process.env.HOMEPAGE_VERSION;else process.env.HOMEPAGE_VERSION=before;if(rb!==undefined)process.env.HOME_ROLLBACK_V3=rb;}
 });
 
 test('TourAPI lists are paged past the first 100 records',async()=>{
