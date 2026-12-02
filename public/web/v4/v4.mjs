@@ -1,4 +1,4 @@
-import { CONTACT, POLICY_VERSION } from "../policies.mjs";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs";
 
 // NOWRO v4 homepage. All event and place data comes from the server's
 // /api/v3/listings relay (TourAPI, Busan open data, KOPIS). Nothing here is
@@ -199,8 +199,8 @@ document.getElementById("footer").innerHTML = `
   <div><h4>${esc(t("안내", "Help"))}</h4><ul><li><a href="${policy("privacy")}"><b>${esc(t("개인정보 처리방침", "Privacy policy"))}</b></a></li><li><a href="${policy("terms")}">${esc(t("이용약관", "Terms of use"))}</a></li><li><a href="${policy("help")}">${esc(t("도움말·문의·문제 신고", "Help, contact & report a problem"))}</a></li><li><button type="button" class="linklike" id="consentOpen">${esc(t("쿠키·동의 설정", "Cookie & consent settings"))}</button></li></ul></div>
 </div>
 <div class="wrap foot-b">
-  <span>${esc(CONTACT.business)}</span>
-  <span>${esc(t("문의", "Contact"))}: ${esc(CONTACT.email)}</span>
+  <span>${esc(businessLine(en))}</span>
+  <span>${esc(t("개인정보 보호책임자", "Privacy officer"))}: ${esc(en ? CONTACT.officer.en.split(" (")[0] : "이헌영")}</span>
   <span>${esc(t("관광 데이터: 한국관광공사 TourAPI · 부산광역시 · KOPIS", "Tourism data: KTO TourAPI · Busan City · KOPIS"))}</span>
   <span class="ai-note">${esc(t("사진: AI로 만든 일러스트", "Photos: AI-generated illustrations"))}</span>
 </div>`;

@@ -4,11 +4,21 @@
 // are placeholders the operator must fill in.
 export const POLICY_VERSION = "2026-12-02-draft";
 export const CONTACT = {
-  email: "[운영 문의 이메일 입력 필요 / contact email to be set]",
-  officer: "[개인정보 보호책임자 이름·직책 입력 필요 / privacy officer to be set]",
-  business: "[상호·대표자·사업자등록번호·주소 입력 필요 / business details to be set]",
+  // No public email has been provided yet; the phone number is the contact point.
+  email: "",
+  phone: "010-8950-6400",
+  company: { ko: "채움파트너스", en: "Chaeum Partners" },
+  officer: { ko: "이헌영 (대표, 개인정보 보호책임자)", en: "Lee Heonyoung (Representative, Privacy Officer)" },
+  registration: "610-25-24495",
+  address: { ko: "부산광역시 서구 보수대로 141, 401호", en: "Unit 401, 141 Bosu-daero, Seo-gu, Busan, Republic of Korea" },
   replyDays: 10,
 };
+export function businessLine(en) {
+  const l = en ? "en" : "ko";
+  return en
+    ? `${CONTACT.company.en} · Representative ${CONTACT.officer.en.split(" (")[0]} · Business reg. no. ${CONTACT.registration} · ${CONTACT.address.en} · Tel ${CONTACT.phone}`
+    : `${CONTACT.company.ko} · 대표 이헌영 · 사업자등록번호 ${CONTACT.registration} · ${CONTACT.address.ko} · 전화 ${CONTACT.phone}`;
+}
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const rows = (list) => "<div class=\"table-wrap\"><table><tbody>" + list.map((r) => "<tr>" + r.map((c, i) => (i ? "<td>" : "<th scope=\"row\">") + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</tbody></table></div>";
 
@@ -18,7 +28,14 @@ export function policyHtml(view, en) {
   const contact = "<h2>" + t("문의와 권리 행사", "Contact and your rights") + "</h2><p>" +
     t("열람·정정·삭제·처리정지, 동의 철회는 아래로 요청하세요. ", "Ask for access, correction, deletion, restriction or to withdraw consent here. ") +
     t("영업일 기준 " + CONTACT.replyDays + "일 안에 답합니다.", "We reply within " + CONTACT.replyDays + " business days.") + "</p>" +
-    rows([[t("이메일", "Email"), CONTACT.email], [t("개인정보 보호책임자", "Privacy officer"), CONTACT.officer], [t("사업자 정보", "Business"), CONTACT.business]]);
+    rows([
+      [t("전화", "Phone"), CONTACT.phone],
+      ...(CONTACT.email ? [[t("이메일", "Email"), CONTACT.email]] : []),
+      [t("개인정보 보호책임자", "Privacy officer"), en ? CONTACT.officer.en : CONTACT.officer.ko],
+      [t("상호", "Company"), en ? CONTACT.company.en : CONTACT.company.ko],
+      [t("사업자등록번호", "Business registration no."), CONTACT.registration],
+      [t("주소", "Address"), en ? CONTACT.address.en : CONTACT.address.ko],
+    ]);
   if (view === "privacy")
     return "<article class=\"article policy\">" + draft +
       "<h2>" + t("수집하는 정보와 이유", "What we collect and why") + "</h2>" +

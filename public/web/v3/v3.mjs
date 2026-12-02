@@ -1,5 +1,5 @@
 import {renderEssentials,bindEssentials} from './essentials.mjs';
-import {policyHtml} from '../policies.mjs';
+import {policyHtml,businessLine} from '../policies.mjs';
 const params=new URLSearchParams(location.search),lang=(params.get('lang')==='en'||(!params.has('lang')&&location.pathname.startsWith('/en/')))?'en':'ko',en=lang==='en',view=params.get('view')||'home',kind=params.get('kind')||'all';
 const t=(ko,eng)=>en?eng:ko,href=(v='home',extra='')=>'?view='+v+'&lang='+lang+extra;
 const link=(v,label,extra='')=>'<a href="'+href(v,extra)+'">'+label+'</a>',external=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
@@ -11,7 +11,7 @@ document.getElementById('brand').href=href();document.getElementById('lang').val
 for(const id of ['desktop-nav','mobile-nav','bottom-nav']){const keys=id==='bottom-nav'?['home','routes','explore','essentials']:Object.keys(names);document.getElementById(id).innerHTML=keys.map(k=>'<a href="'+href(k)+'"'+(view===k?' aria-current="page"':'')+'>'+names[k]+'</a>').join('');}
 document.getElementById('menu-label').textContent=t('메뉴','Menu');const login=document.getElementById('login');login.textContent=t('로그인','Sign in');login.href='/'+lang+'/?tab=TODAY&login=1';document.getElementById('mobile-nav').append(login.cloneNode(true));document.getElementById('mobile-nav').lastElementChild.removeAttribute('id');
 document.getElementById('footer-nav').innerHTML=link('privacy',t('개인정보 안내','Privacy'))+link('terms',t('이용 안내','Terms of use'))+link('help',t('도움말·문의','Help & contact'))+link('partner',t('파트너 안내','Partner with us'))+link('news',t('새로운 소식','News'))+link('review',t('개편·운영 점검표','Review checklist'));
-document.getElementById('footer-note').textContent=t('현재 부산부터 시작합니다. 제휴 예약·쿠폰은 승인된 상품이 등록되면 제공할 예정입니다.','Starting in Busan. Affiliate booking and coupons will appear when approved offers are available.');
+document.getElementById('footer-note').textContent=t('현재 부산부터 시작합니다. 제휴 예약·쿠폰은 승인된 상품이 등록되면 제공할 예정입니다.','Starting in Busan. Affiliate booking and coupons will appear when approved offers are available.')+' · '+businessLine(en);
 document.getElementById('credits').innerHTML=t('사진·일러스트: 기존 NOWRO 자료. ','Images: existing NOWRO assets. ')+external('../assets/photo-credits.txt',t('사진 출처·이용 조건','Photo credits & licenses'));
 const categories=[['festival','✦',t('축제','Festivals')],['performance','♫',t('공연','Shows')],['exhibition','▧',t('전시','Exhibitions')],['experience','◇',t('체험','Experiences')],['sights','◎',t('관광지','Sights')],['food','◌',t('맛집·카페','Food & cafés')],['shopping','▱',t('쇼핑·시장','Shopping')],['district','⌁',t('동네 가이드','Neighborhoods')]];
 const categoryHtml=()=>'<div class="category-grid">'+categories.map(([id,icon,name])=>'<a class="category" href="'+href('explore','&kind='+id)+'"><span aria-hidden="true">'+icon+'</span><span>'+name+'</span></a>').join('')+'</div>';
