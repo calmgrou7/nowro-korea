@@ -19,9 +19,10 @@ services:
         value: public-demo
       - key: ENABLE_LOCAL_OPERATOR_PREVIEW
         value: false
-      # Switch to v4 only after the new homepage is approved.
+      # Set in the Render dashboard (v4 = new homepage). sync:false so a Blueprint
+      # sync never overwrites the dashboard value.
       - key: HOMEPAGE_VERSION
-        value: v3
+        sync: false
       - key: DATA_DIR
         value: /var/data/nowro
       - key: SUPABASE_URL

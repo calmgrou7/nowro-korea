@@ -27,6 +27,7 @@ test('HOMEPAGE_VERSION=v4 serves the new homepage; default stays v3',async()=>{
  assert.equal(homepageFile({}),'web/v3/index.html');
  assert.equal(homepageFile({HOMEPAGE_VERSION:'v4'}),'web/v4/index.html');
  assert.equal(homepageFile({HOMEPAGE_VERSION:'v9'}),'web/v3/index.html');
+ for(const v of ["V4"," v4 ","v4\n"])assert.equal(homepageFile({HOMEPAGE_VERSION:v}),'web/v4/index.html');
  const before=process.env.HOMEPAGE_VERSION;process.env.HOMEPAGE_VERSION='v4';
  const server=createApp(new Store());await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const origin='http://127.0.0.1:'+server.address().port;
