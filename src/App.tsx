@@ -2531,14 +2531,24 @@ export default function App() {
         </Modal>
       )}
       {settings && (
-        <Modal className="account-dialog" title={visitorText(lang, '나우로 계정 · 설정', 'NOWRO account & settings')} close={() => setSettings(false)}>
+        <Modal className="account-dialog signin-v2" title={visitorText(lang, '나우로 계정 · 설정', 'NOWRO account & settings')} close={() => setSettings(false)}>
+          <div className="signin-split">
+          <aside className="signin-art" aria-hidden="true">
+            <img src="/web/v4/images/hero.webp" alt="" />
+            <div className="signin-art-copy">
+              <small>{visitorText(lang, '부산 · 대한민국', 'Busan · Korea')}</small>
+              <strong>{visitorText(lang, '한 동네씩, 한국을 만나요.', 'Korea, one local stop at a time.')}</strong>
+              <span>{visitorText(lang, '부산에서 시작해 마음 가는 곳으로.', 'Start in Busan, then follow your curiosity.')}</span>
+            </div>
+          </aside>
+          <div className="signin-body">
           <div className="account-sections" role="group" aria-label={visitorText(lang,'이용 목적','Choose a section')}>
             {(['traveler','partner','preferences'] as const).map(view=><button key={view} type="button" aria-pressed={accountView===view} onClick={()=>setAccountView(view)}>{view==='traveler'?visitorText(lang,'여행객','Traveler'):view==='partner'?visitorText(lang,'업체·전문가','Partner'):visitorText(lang,'이용 설정','Settings')}</button>)}
           </div>
           <div hidden={accountView==='preferences'}>
           {accountView==='partner' && <div className="partner-intro"><h3>{visitorText(lang,'내 공간과 경험을 여행객에게 소개하세요','Introduce your business to travelers')}</h3><p>{visitorText(lang,'로그인 → 업체 신청 → 관리자 승인 후 파트너 기능을 이용할 수 있습니다.','Sign in, submit your application, and access partner tools after approval.')}</p></div>}
           <Account lang={lang} status={status} onChange={refresh} partner={accountView==='partner'} />
-          {accountView==='traveler' && !status?.session.authenticated && <button className="account-guest" onClick={()=>setSettings(false)}>{visitorText(lang,'로그인 없이 둘러보기 →','Explore without signing in →')}</button>}
+          {accountView==='traveler' && !status?.session.authenticated && <button className="account-guest primary" onClick={()=>setSettings(false)}>{visitorText(lang,'로그인 없이 둘러보기','Explore as a guest')}</button>}
           </div>
           <div hidden={accountView!=='partner'}>
           {status?.session.role !== "admin" && (
@@ -2626,6 +2636,8 @@ export default function App() {
               </div>
             </>
           )}
+          </div>
+          </div>
           </div>
         </Modal>
       )}

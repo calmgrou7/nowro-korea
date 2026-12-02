@@ -272,3 +272,5 @@ body::before{background:var(--card)}
 .board .t small{display:block;font-size:.75rem;color:var(--band-muted)}
 .board td:nth-child(4){white-space:nowrap}
 h1,h2,h3,.lede,p{word-break:keep-all;overflow-wrap:anywhere}
+/* Tighter top gap between header and the live badge (about 32-48px). */
+.hero .wrap{padding-block:clamp(24px,3vw,44px) 40px}

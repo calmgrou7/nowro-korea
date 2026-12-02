@@ -21,6 +21,7 @@ export function Account({
     [resendAt, setResendAt] = useState(0),
     [seconds, setSeconds] = useState(0),
     [busy, setBusy] = useState(false),
+    [emailOpen, setEmailOpen] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
     const tick = () =>
@@ -65,6 +66,7 @@ export function Account({
   };
   return (
     <section className="account-panel">
+      {!status?.session.authenticated && <p className="signin-kicker">{ko ? "나우로 로그인" : "NOWRO SIGN IN"}</p>}
       <h3>{status?.session.authenticated ? (ko ? '로그인한 계정' : 'Signed-in account') : partner ? (ko ? '먼저 계정을 확인해주세요' : 'First, sign in to your account') : (ko ? '여행을 이어서 시작하세요' : 'Keep your travel plans together')}</h3>
       {status?.session.authenticated ? (
         <>
@@ -115,7 +117,7 @@ export function Account({
           </p>
           <button
             type="button"
-            className="secondary"
+            className="secondary signin-google"
             disabled={busy || !status?.googleAuthUrl}
             onClick={() => {
               // The sign-in host comes from the server's SUPABASE_URL setting.
@@ -126,9 +128,16 @@ export function Account({
                 encodeURIComponent(window.location.origin + "/");
             }}
           >
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.1 5.5c4.2-3.9 7.2-9.6 7.2-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.4-4.6 2.3-8.8 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
             {ko ? "Google로 계속하기" : "Continue with Google"}
           </button>
-          <p className="account-divider">{ko ? "또는 이메일로" : "or use email"}</p>
+          {!emailOpen && !sent ? (
+            <button type="button" className="secondary signin-email" onClick={() => setEmailOpen(true)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="m4 7.5 8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+              {ko ? "이메일로 계속하기" : "Continue with email"}
+            </button>
+          ) : (<>
+          <p className="account-divider">{ko ? "이메일로 계속하기" : "Continue with email"}</p>
           <label>
             {ko ? "이메일" : "Email"}
             <input
@@ -240,6 +249,7 @@ export function Account({
               </button>
             </>
           )}
+          </>)}
         </form>
       )}
       {error && <p role="alert">{error}</p>}
