@@ -1,4 +1,5 @@
 import {homepageRequest,homepageFile,v3Api,sectionRequest,renderSectionHtml} from './v3-home.mjs';
+import {accessLevel,checkAccess} from './access.mjs';
 import {shopOffers,saveMenu,saveShopCoupon,setShopCouponStatus,publicShopOffers,issueShopCoupon,redeemShopCoupon,myShopVouchers,adminShopCoupons,adminSetShopCouponStatus} from './shop-offers.mjs';
 import {distinctEvents} from '../shared/event-identity.ts';
 import http from "node:http";
@@ -44,6 +45,12 @@ import {
   archiveListing,
   ListingError,
 } from "./listings.mjs";
+function workspaceDenied(area) {
+  const ko = area === "admin"
+    ? ["관리자만 볼 수 있는 페이지예요", "관리자 계정으로 로그인한 뒤 다시 열어 주세요."]
+    : ["승인된 가게만 이용할 수 있어요", "입점 신청이 승인되면 이 페이지에서 메뉴와 쿠폰을 관리할 수 있습니다."];
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>NOWRO Korea</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 20px;color:#0e2236"><h1 style="font-size:22px">${ko[0]}</h1><p>${ko[1]}</p><p><a href="/ko/?tab=TODAY&amp;login=1${area === "partner" ? "&amp;account=partner" : ""}">로그인 / Sign in</a> · <a href="/ko/">홈 / Home</a></p></body></html>`;
+}
 export function createApp(store, options = {}) {
   const auth = options.auth || new AuthService(store);
   const limiter = new Map();
@@ -87,6 +94,20 @@ export function createApp(store, options = {}) {
       }
       if (!url.pathname.startsWith("/api/")) {
         const root = resolve("dist");
+        // Workspaces: /admin only for admins, /partner only for approved shops.
+        const area = /^\/admin(\/|$)/.test(url.pathname) ? "admin" : /^\/partner(\/|$)/.test(url.pathname) ? "partner" : "";
+        if (area && existsSync(resolve(root, "index.html"))) {
+          const cookie = req.headers.cookie?.split(";").map((v) => v.trim()).find((v) => v.startsWith("nowro="))?.slice(6);
+          let viewer = cookie ? store.session(cookie) : null;
+          if (viewer && viewer.id === cookie) { try { viewer = await auth.resolve(viewer); } catch { viewer = null; } } else viewer = null;
+          const allowed = area === "admin" ? viewer?.role === "admin" : viewer?.role === "partner" && String(viewer.place_id || "").startsWith("business-");
+          if (!allowed) {
+            res.writeHead(403, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+            return res.end(workspaceDenied(area));
+          }
+          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+          return res.end(readFileSync(resolve(root, "index.html")));
+        }
         const section = sectionRequest(url);
         if (section && existsSync(resolve(root, "web/v4/page.html"))) {
           res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
@@ -156,7 +177,9 @@ export function createApp(store, options = {}) {
             store.db.prepare("DELETE FROM sessions WHERE id=?").run(s.id);
             s = store.session();
             setCookie(s);
-            if (url.pathname !== "/api/status") throw e;
+            // An expired sign-in must not block signing in again or reading
+            // status: continue as a guest instead of failing the request.
+            if (url.pathname !== "/api/status" && !url.pathname.startsWith("/api/auth/")) throw e;
           } else throw e;
         }
       }
@@ -204,6 +227,9 @@ export function createApp(store, options = {}) {
         }
       }
       const route = req.method + " " + url.pathname;
+      // Access table (server/access.mjs) is checked before any handler runs.
+      const denied = checkAccess(accessLevel(req.method, url.pathname), s, !!auth.account(s));
+      if (denied) throw new ServiceError(denied[1], denied[0]);
       let out;
       if (req.method === "GET" && url.pathname.startsWith("/api/openapi/")) {
         const type = url.pathname.slice("/api/openapi/".length);

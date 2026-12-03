@@ -141,6 +141,10 @@ export default function App() {
       .then(setFestivalCover)
       .catch(() => {});
   }, []);
+  // Screen mode comes from the address, never from the signed-in role:
+  // /admin is the admin workspace, /partner the shop workspace, everything
+  // else is the traveller site for everyone (admins included).
+  const workspace: "admin" | "partner" | "traveler" = location.pathname.startsWith("/admin") ? "admin" : location.pathname.startsWith("/partner") ? "partner" : "traveler";
   const [oauthHandled, setOauthHandled] = useState(false);
   const [locationAsk, setLocationAsk] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
@@ -304,10 +308,12 @@ export default function App() {
     );
     if(resetSavedPlaceSession(st.session.authenticated?st.session.email||'member':'guest')){setRoutes(null);setC(old=>({...old,requiredPlaceId:undefined,requiredPlaceIds:undefined}));}
     setStatus(st);
-    setRole((old) =>
-      old === "traveler" && st.session.role === "partner" && st.canTravel
-        ? "traveler"
-        : st.session.role,
+    setRole(
+      workspace === "admin" && st.session.role === "admin"
+        ? "admin"
+        : workspace === "partner" && (st.session.role === "partner" || st.session.role === "admin")
+          ? st.session.role
+          : "traveler",
     );
     setWallet(nextWallet);
     setOperator(records);
@@ -727,23 +733,13 @@ export default function App() {
       </button>
     </article>
   );
+  // Switching role means going to that workspace's address; the server
+  // decides what each address may show.
   const changeRole = (r: string) =>
     action(async () => {
-      if (status?.operatorPreview) {
-        await api("preview-role", { role: r });
-        await refresh();
-      } else {
-        if (
-          r !== status?.session.role &&
-          !(r === "traveler" && status?.canTravel)
-        )
-          throw new Error("FORBIDDEN");
-        setRole(r);
-      }
-      setSettings(false);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    });
-  if (loadError)
+      if (status?.operatorPreview) await api("preview-role", { role: r });
+      window.location.assign(r === "admin" ? "/admin" : r === "partner" ? "/partner" : lang === "ko" ? "/ko/" : "/en/");
+    });  if (loadError)
     return (
       <main className="load-error">
         <h1>
@@ -1278,13 +1274,10 @@ export default function App() {
                 </span>
                 <h1>{T(role)}</h1>
               </div>
-              <button
-                className="secondary"
-                onClick={() => changeRole("traveler")}
-              >
+              <a className="secondary action-link" href={lang === "ko" ? "/ko/" : "/en/"}>
                 <ArrowLeft size={16} />
-                {T("traveler")}
-              </button>
+                {visitorText(lang, "여행자 화면으로", "Back to the site")}
+              </a>
             </div>
             <p className="notice">
               {status?.session.authenticated
@@ -2624,6 +2617,12 @@ export default function App() {
           <div hidden={accountView==='preferences'}>
           {accountView==='partner' && <div className="partner-intro"><h3>{visitorText(lang,'내 공간과 경험을 여행객에게 소개하세요','Introduce your business to travelers')}</h3><p>{visitorText(lang,'로그인 → 업체 신청 → 관리자 승인 후 파트너 기능을 이용할 수 있습니다.','Sign in, submit your application, and access partner tools after approval.')}</p></div>}
           <Account lang={lang} status={status} onChange={refresh} partner={accountView==='partner'} />
+          {status?.session.authenticated && (status.session.role === "admin" || (status.session.role === "partner" && status.session.shopLinked)) && (
+            <p className="workspace-links">
+              {status.session.role === "admin" && <a className="secondary action-link" href="/admin">{visitorText(lang, "관리자 페이지", "Admin")}</a>}
+              {status.session.role === "partner" && <a className="secondary action-link" href="/partner">{visitorText(lang, "내 가게 관리", "Manage my shop")}</a>}
+            </p>
+          )}
           {accountView==='traveler' && !status?.session.authenticated && <button className="account-guest primary" onClick={closeAccount}>{visitorText(lang,'로그인 없이 둘러보기','Explore as a guest')}</button>}
           </div>
           <div hidden={accountView!=='partner'}>
@@ -2637,8 +2636,7 @@ export default function App() {
                 const current = await refresh();
                 if (current.session.role !== "partner")
                   throw new Error("BUSINESS_NOT_APPROVED");
-                setRole("partner");
-                setSettings(false);
+                window.location.assign("/partner");
               }}
             />
           )}

@@ -123,8 +123,7 @@ export class AuthService {
   }
   async request(s, body) {
     this.require();
-    if (s.role !== "traveler" || this.account(s))
-      throw new ServiceError("ALREADY_SIGNED_IN", 409);
+    // Any session may ask for a code; signing in later switches accounts.
     const email = this.email(body.email);
     this.limit(email, "send", 1, 60000);
     const { error } = await this.provider(() =>
@@ -161,8 +160,6 @@ export class AuthService {
   }
   async verify(s, body) {
     this.require();
-    if (s.role !== "traveler" || this.account(s))
-      throw new ServiceError("ALREADY_SIGNED_IN", 409);
     const email = this.email(body.email);
     if (typeof body.code !== "string" || !/^\d{6,10}$/.test(body.code))
       throw new ServiceError("INVALID_AUTH_CODE");
@@ -193,8 +190,6 @@ export class AuthService {
   }
   async oauth(s, body) {
     this.require();
-    if (s.role !== "traveler" || this.account(s))
-      throw new ServiceError("ALREADY_SIGNED_IN", 409);
     // Both tokens are required: without the refresh token the session could
     // not be renewed and the user would be signed out within the hour.
     if (typeof body?.accessToken !== "string" || body.accessToken.length < 20 ||
@@ -204,7 +199,7 @@ export class AuthService {
       this.clientFactory().auth.getUser(body.accessToken),
     );
     const user = checked.data?.user;
-    if (checked.error || !user?.id || !user.email || user.is_anonymous)
+    if (checked.error || !user?.id || !user.email || !user.email_confirmed_at || user.is_anonymous)
       throw new ServiceError("AUTH_TOKEN_REJECTED", 401);
     return this.commit(s, user, { access_token: body.accessToken, refresh_token: body.refreshToken, expires_at: Math.floor(Date.now() / 1000) + 3600 });
   }
@@ -239,19 +234,12 @@ export class AuthService {
     return user;
   }
   async previewLink(s, body) {
-    if (s.role !== "traveler") throw new ServiceError("TRAVELER_REQUIRED", 403);
     const user = await this.linkUser(body);
-    if (this.account(s) && this.account(s).auth_id !== user.id)
-      throw new ServiceError("ACCOUNT_LINK_MISMATCH", 409);
     return { email: this.email(user.email) };
   }
   async verifyLink(s, body) {
-    if (s.role !== "traveler") throw new ServiceError("TRAVELER_REQUIRED", 403);
     const user = await this.linkUser(body);
-    if (
-      this.email(body.email) !== this.email(user.email) ||
-      (this.account(s) && this.account(s).auth_id !== user.id)
-    )
+    if (this.email(body.email) !== this.email(user.email))
       throw new ServiceError("ACCOUNT_LINK_MISMATCH", 409);
     const refreshed = await this.provider(() =>
       this.clientFactory().auth.refreshSession({
@@ -272,8 +260,28 @@ export class AuthService {
       throw new ServiceError("AUTH_LINK_REJECTED", 401);
     return this.commit(s, checked.data.user, refreshed.data.session);
   }
+  // The one place every sign-in (Google, email code, email link, partner)
+  // finishes. Signing in while another account is signed in on this browser
+  // switches accounts: the current one is signed out first (no data merge
+  // between two accounts). Signing in again as the same account is a no-op.
   commit(s, user, session) {
     const email = this.email(user.email);
+    const current = this.account(s);
+    if (current && current.auth_id === user.id) {
+      this.store.db.prepare("UPDATE auth_tokens SET data=? WHERE session_id=?").run(this.encode(session), s.id);
+      this.syncAdminRole(s.user_id, email);
+      return this.store.session(s.id);
+    }
+    if (current || s.role !== "traveler") {
+      const previous = s.id, previousUser = s.user_id;
+      this.store.db.prepare("DELETE FROM sessions WHERE id=?").run(previous);
+      s = this.store.session();
+      this.store.audit(previousUser, "account_switch", {});
+      const signed = this.commit(s, user, session);
+      // Requests still carrying the previous account's cookie follow the switch.
+      this.store.moveSession(previous, signed.id);
+      return signed;
+    }
     return this.store.tx(() => {
       const existing = this.store.db
         .prepare("SELECT user_id FROM auth_accounts WHERE auth_id=?")

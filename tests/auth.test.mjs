@@ -158,10 +158,8 @@ test("email-link preview verifies identity without logging in; confirmation rota
     assert.equal(signed.user_id, member.user_id);
     assert.equal(signed.role, "traveler");
     assert.equal(f.store.wallet(signed).vouchers.length, 1);
-    await assert.rejects(
-      f.auth.previewLink(signed, otherTokens),
-      /ACCOUNT_LINK_MISMATCH/,
-    );
+    // A link for another account previews that account: confirming it switches accounts.
+    assert.deepEqual(await f.auth.previewLink(signed, otherTokens), { email: "other@example.com" });
     f.revoke();
     await assert.rejects(
       f.auth.previewLink(f.store.session(), tokens),
@@ -502,4 +500,26 @@ test("requests still in flight with the pre-sign-in cookie follow the new sessio
     server.closeAllConnections();
     await new Promise((r) => server.close(r));
   }
+});
+
+test("signing in as another account on the same browser switches accounts instead of failing", async () => {
+  const f = fixture({ MASTER_ADMIN_EMAILS: "boss@example.com" });
+  const admin = await f.auth.verify(f.store.session(), { email: "boss@example.com", code: "123456" });
+  assert.equal(admin.role, "admin");
+  // Same browser, now a normal member signs in (email code).
+  const member = await f.auth.verify(admin, { email: "member@example.com", code: "123456" });
+  assert.equal(member.role, "traveler");
+  assert.notEqual(member.user_id, admin.user_id);
+  assert.equal(f.auth.account(member).email, "member@example.com");
+  assert.equal(f.store.db.prepare("SELECT 1 FROM sessions WHERE id=?").get(admin.id), undefined, "the admin session is signed out");
+  // A late request still carrying the admin cookie lands on the member session, never back on admin.
+  assert.equal(f.store.session(admin.id).id, member.id);
+  // Signing in again as the same member keeps the session.
+  const again = await f.auth.verify(member, { email: "member@example.com", code: "123456" });
+  assert.equal(again.id, member.id);
+  // Google (oauth) from a signed-in member also switches.
+  const tokens = f.auth.decode(f.store.db.prepare("SELECT data FROM auth_tokens WHERE session_id=?").get(member.id).data);
+  const back = await f.auth.oauth(member, { accessToken: "access-boss@example.com", refreshToken: "refresh-boss@example.com" });
+  assert.equal(back.role, "admin");
+  assert.ok(tokens.access_token);
 });

@@ -149,7 +149,7 @@ export class Store {
       .run(sid, user, user, Date.now() + 7 * 86400000);
     return this.session(sid);
   }
-  moveSession(oldId, newId, ms = 120000) {
+  moveSession(oldId, newId, ms = 30000) {
     const now = Date.now();
     this.db.prepare("DELETE FROM session_moves WHERE until<=?").run(now);
     this.db
@@ -187,8 +187,9 @@ export class Store {
       throw new ServiceError("FORBIDDEN", 403);
   }
   traveler(s) {
+    // Signed-in partners and admins use the traveller site like anyone else.
     const memberPartner =
-      s.role === "partner" &&
+      (s.role === "partner" || s.role === "admin") &&
       this.db
         .prepare("SELECT auth_id FROM auth_accounts WHERE user_id=?")
         .get(s.user_id);
