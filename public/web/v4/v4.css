@@ -288,3 +288,33 @@ h1,h2,h3,.lede,p{word-break:keep-all;overflow-wrap:anywhere}
 .policy table{width:100%;border-collapse:collapse;font-size:.92rem}
 .policy th,.policy td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .policy th{width:32%;font-weight:600}
+/* Section pages */
+.section-page{display:grid;gap:18px}
+.lede-dark{color:var(--muted);max-width:62ch}
+.filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.filters label{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.filters select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font:inherit}
+.result-line{font-size:.9rem;color:var(--muted)}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card img{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--line)}
+.card-b{padding:14px 16px 16px;display:grid;gap:6px;align-content:start;flex:1}
+.card-b h3{font-size:1.02rem;line-height:1.35}
+.card-b .meta{font-size:.84rem;color:var(--muted)}
+.card-b .links{font-size:.84rem}
+.card-b .links a{color:var(--sea)}
+.card-b .coupons{font-size:.84rem;color:var(--coral)}
+.card-b .btn{justify-self:start;padding:9px 14px;font-size:.85rem;margin-top:4px}
+.card .tag{justify-self:start;border-color:var(--line);color:var(--muted)}
+.course-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.choice{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:grid;gap:12px;align-content:start}
+.choice ol,.choice ul{margin:0;padding-left:1.2em;color:var(--muted);display:grid;gap:4px}
+.choice .btn{justify-self:start}
+.more-link{font-size:.9rem;font-weight:600;color:var(--sea);text-decoration:none;white-space:nowrap}
+.board-band .more-link,.partner-band .more-link{color:var(--lime)}
+/* Mobile: keep the menu as a scrollable row under the logo instead of hiding it */
+@media (max-width:960px){
+  .top .wrap{height:auto;flex-wrap:wrap;padding-block:10px;row-gap:6px}
+  .nav{display:flex;order:3;width:100%;margin-left:0;overflow-x:auto;gap:18px;padding-bottom:4px;scrollbar-width:none}
+  .nav a{white-space:nowrap;font-size:.88rem}
+}

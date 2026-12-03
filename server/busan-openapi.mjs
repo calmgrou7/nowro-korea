@@ -79,3 +79,67 @@ async function loadOpenApi(type, params = {}) {
   }
   return { source: { id: type, name: source.name, endpoint: source.endpoint, configured: true }, items, total: first.total || items.length, configured: true, status: 'ok', updatedAt: new Date().toISOString() };
 }
+
+// ---- Per-district tourism places (TourAPI KorService2 / EngService2) ----
+// Busan-wide area queries return only a small slice, so each gu/gun is asked
+// separately. KorService2 uses legal-dong codes (lDongRegnCd 26 = Busan); the
+// legacy areaCode/sigunguCode pair is tried when that returns nothing.
+export const BUSAN_DISTRICTS = [
+  { id: 'jung', ldong: '110', sigungu: '15', ko: '중구', en: 'Jung-gu' },
+  { id: 'seo', ldong: '140', sigungu: '11', ko: '서구', en: 'Seo-gu' },
+  { id: 'dong', ldong: '170', sigungu: '5', ko: '동구', en: 'Dong-gu' },
+  { id: 'yeongdo', ldong: '200', sigungu: '14', ko: '영도구', en: 'Yeongdo-gu' },
+  { id: 'busanjin', ldong: '230', sigungu: '7', ko: '부산진구', en: 'Busanjin-gu' },
+  { id: 'dongnae', ldong: '260', sigungu: '6', ko: '동래구', en: 'Dongnae-gu' },
+  { id: 'nam', ldong: '290', sigungu: '4', ko: '남구', en: 'Nam-gu' },
+  { id: 'buk', ldong: '320', sigungu: '8', ko: '북구', en: 'Buk-gu' },
+  { id: 'haeundae', ldong: '350', sigungu: '16', ko: '해운대구', en: 'Haeundae-gu' },
+  { id: 'saha', ldong: '380', sigungu: '10', ko: '사하구', en: 'Saha-gu' },
+  { id: 'geumjeong', ldong: '410', sigungu: '2', ko: '금정구', en: 'Geumjeong-gu' },
+  { id: 'gangseo', ldong: '440', sigungu: '1', ko: '강서구', en: 'Gangseo-gu' },
+  { id: 'yeonje', ldong: '470', sigungu: '13', ko: '연제구', en: 'Yeonje-gu' },
+  { id: 'suyeong', ldong: '500', sigungu: '12', ko: '수영구', en: 'Suyeong-gu' },
+  { id: 'sasang', ldong: '530', sigungu: '9', ko: '사상구', en: 'Sasang-gu' },
+  { id: 'gijang', ldong: '710', sigungu: '3', ko: '기장군', en: 'Gijang-gun' },
+];
+const districtCache = new Map();
+export async function fetchDistrictPlaces(lang, districtId, { fetchImpl = fetch, env = process.env } = {}) {
+  const d = BUSAN_DISTRICTS.find((x) => x.id === districtId);
+  if (!d) return { status: 'invalid_district', items: [] };
+  const type = lang === 'en' ? 'eng' : 'kor';
+  const source = SOURCES[type];
+  const serviceKey = env[source.key];
+  if (!serviceKey) return { status: 'not_configured', items: [], configured: false };
+  const key = type + ':' + d.id;
+  const hit = districtCache.get(key);
+  if (hit && Date.now() - hit.at < 3600000) return hit.value;
+  const run = async (filters) => {
+    let items = [], total = 0;
+    for (let pageNo = 1; pageNo <= 5; pageNo++) {
+      const q = new URLSearchParams({ serviceKey, numOfRows: '100', pageNo: String(pageNo), MobileOS: 'ETC', MobileApp: 'NOWRO', _type: 'json', arrange: 'Q', ...filters });
+      const r = await fetchImpl(`${source.endpoint}/areaBasedList2?${q}`, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error('OPEN_API_' + r.status);
+      const p = await r.json();
+      const code = p.response?.header?.resultCode;
+      if (code && !['00', '0000'].includes(String(code))) throw new Error('OPEN_API_REQUEST_REJECTED');
+      const body = p.response?.body || {};
+      const page = body.items?.item || [];
+      const list = Array.isArray(page) ? page : page ? [page] : [];
+      total = Number(body.totalCount) || total;
+      items = items.concat(list);
+      if (!list.length || items.length >= total) break;
+    }
+    return { items, total };
+  };
+  let result;
+  try {
+    result = await run({ lDongRegnCd: '26', lDongSignguCd: d.ldong });
+    if (!result.items.length) result = await run({ areaCode: '6', sigunguCode: d.sigungu });
+  } catch (error) {
+    if (hit) return { ...hit.value, stale: true };
+    return { status: 'temporarily_unavailable', items: [], district: d.id };
+  }
+  const value = { status: 'ok', district: d.id, lang: type === 'eng' ? 'en' : 'ko', total: result.total || result.items.length, items: result.items, updatedAt: new Date().toISOString(), source: { name: source.name, url: 'https://api.visitkorea.or.kr/' } };
+  districtCache.set(key, { at: Date.now(), value });
+  return value;
+}

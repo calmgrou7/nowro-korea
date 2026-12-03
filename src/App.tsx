@@ -1177,12 +1177,12 @@ export default function App() {
           <nav className="desktop-nav v4-nav" aria-label="Main navigation">
             {/* Same menu as the v4 home: public sections link there, app features stay in-app. */}
             {[
-              { href: "#live", ko: "오늘의 행사", en: "Live today" },
-              { href: "#districts", ko: "동네", en: "Neighborhoods" },
+              { href: "events", ko: "오늘의 행사", en: "What's on" },
+              { href: "districts", ko: "동네", en: "Neighborhoods" },
               { id: "MAP" as Tab, ko: "지역가이드", en: "Local guides" },
               { id: "ROUTES" as Tab, ko: "코스", en: "Routes" },
-              { href: "#shops", ko: "로컬 가게", en: "Local shops" },
-              { href: "#partners", ko: "입점 안내", en: "For shops" },
+              { href: "shops", ko: "로컬 가게", en: "Local shops" },
+              { href: "partners", ko: "입점 안내", en: "For shops" },
             ].map(({ id, href, ko, en }) =>
               href ? (
                 <a key={ko} href={(lang === "ko" ? "/ko/" : "/en/") + href}>

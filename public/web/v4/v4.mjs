@@ -1,4 +1,4 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203c";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203d";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
@@ -6,6 +6,14 @@ import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=2026120
 if (/(?:^|[#&])(?:access_token|refresh_token|error|error_code|error_description)=/.test(location.hash)) {
   location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY" + location.hash);
   throw new Error("Handing sign-in over to the app");
+}
+// Old in-page anchors now have their own pages.
+{
+  const moved = { "#live": "events", "#districts": "districts", "#courses": "courses", "#shops": "shops", "#partners": "partners" }[location.hash];
+  if (moved) {
+    location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + moved);
+    throw new Error("Moved to the section page");
+  }
 }
 
 // NOWRO v4 homepage. All event and place data comes from the server's
@@ -55,12 +63,13 @@ function eventRange(item) {
 }
 
 // ---------- page skeleton ----------
-const nav = [["#live", t("오늘의 행사", "Live today")], ["#districts", t("동네", "Neighborhoods")], ["#courses", t("코스", "Courses")], ["#shops", t("로컬 가게", "Local shops")], ["#partners", t("입점 안내", "For shops")]];
+const sectionUrl = (s) => "/" + lang + "/" + s;
+const nav = [["events", t("오늘의 행사", "What's on")], ["districts", t("동네", "Neighborhoods")], ["courses", t("코스", "Courses")], ["shops", t("로컬 가게", "Local shops")], ["partners", t("입점 안내", "For shops")]];
 // <base href="/web/v4/"> would send bare "#live" links to /web/v4/#live, so
 // every in-page link is qualified with this page's own address.
 const here = location.pathname + location.search;
 const local = (hash) => here + hash;
-document.getElementById("nav").innerHTML = nav.map(([h, l]) => `<a href="${local(h)}">${esc(l)}</a>`).join("");
+document.getElementById("nav").innerHTML = nav.map(([s, l]) => `<a href="${sectionUrl(s)}">${esc(l)}</a>`).join("");
 const langSel = document.getElementById("lang");
 langSel.value = lang;
 langSel.addEventListener("change", () => { location.href = "/" + langSel.value + "/"; });
@@ -69,7 +78,7 @@ const signin = document.getElementById("signin");
 signin.href = app("tab=TODAY&login=1");
 signin.textContent = t("로그인", "Sign in");
 const plan = document.getElementById("plan");
-plan.href = app("tab=ROUTES");
+plan.href = sectionUrl("courses");
 fetch("/api/status", { signal: AbortSignal.timeout(10000) })
   .then((r) => r.json())
   .then((s) => { if (s?.session?.authenticated) signin.textContent = t("내 계정", "My account"); })
@@ -367,3 +376,9 @@ if (!stored) showConsent();
 
 // Qualify any remaining in-page links (skip link, anchors written in templates).
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));
+
+// "See all" links from each home section to its own page.
+for (const [id, s, ko, enLabel] of [["live", "events", "행사 전체 보기", "See all events"], ["districts", "districts", "16개 구·군 전체 보기", "All 16 districts"], ["courses", "courses", "코스 만들기 안내", "How courses work"], ["shops", "shops", "가게 전체 보기", "All local shops"], ["partners", "partners", "입점 안내 자세히", "Partner details"]]) {
+  const head = document.querySelector(`#${id} .sec-head`) || document.querySelector(`#${id} .partner-copy`);
+  if (head) head.insertAdjacentHTML("beforeend", `<a class="more-link" href="${sectionUrl(s)}">${esc(t(ko, enLabel))} →</a>`);
+}
