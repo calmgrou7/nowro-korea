@@ -1,10 +1,10 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203a";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203b";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
 // before anything else runs, exactly as the v3 home did.
 if (/(?:^|[#&])(?:access_token|refresh_token|error|error_code|error_description)=/.test(location.hash)) {
-  location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY" + location.hash);
+  location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY&login=1" + location.hash);
   throw new Error("Handing sign-in over to the app");
 }
 
@@ -17,7 +17,7 @@ const en = lang === "en";
 const t = (ko, e) => (en ? e : ko);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const app = (q) => `/${lang}/?${q}`;
-const policy = (view) => `/web/v3/?view=${view}&lang=${lang}`;
+const policy = (view) => `/web/v4/page.html?view=${view}&lang=${lang}`;
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u.replace(/^http:/, "https:") : "");
 document.documentElement.lang = lang;
 document.title = t("NOWRO Korea · 오늘의 부산", "NOWRO Korea · Busan today");

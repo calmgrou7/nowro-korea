@@ -580,7 +580,18 @@ export default function App() {
     setTab("MAP");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  // The public home is now the v4 page served at /ko/ and /en/. "Home" in the
+  // app (logo, menu, bottom bar) goes there instead of the old in-app home.
+  function goPublicHome() {
+    window.location.assign(lang === "ko" ? "/ko/" : "/en/");
+  }
+  // Closing the sign-in dialog on the old in-app home returns to the public home.
+  function closeAccount() {
+    setSettings(false);
+    if (tab === "NOW" && role === "traveler") goPublicHome();
+  }
   function navigate(id: Tab) {
+    if (id === "NOW" && role === "traveler") return goPublicHome();
     setTab(id);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -2531,7 +2542,7 @@ export default function App() {
         </Modal>
       )}
       {settings && (
-        <Modal className="account-dialog signin-v2" title={visitorText(lang, '나우로 계정 · 설정', 'NOWRO account & settings')} close={() => setSettings(false)}>
+        <Modal className="account-dialog signin-v2" title={visitorText(lang, '나우로 계정 · 설정', 'NOWRO account & settings')} close={closeAccount}>
           <div className="signin-split">
           <aside className="signin-art" aria-hidden="true">
             <img src="/web/v4/images/hero.webp" alt="" />
@@ -2548,7 +2559,7 @@ export default function App() {
           <div hidden={accountView==='preferences'}>
           {accountView==='partner' && <div className="partner-intro"><h3>{visitorText(lang,'내 공간과 경험을 여행객에게 소개하세요','Introduce your business to travelers')}</h3><p>{visitorText(lang,'로그인 → 업체 신청 → 관리자 승인 후 파트너 기능을 이용할 수 있습니다.','Sign in, submit your application, and access partner tools after approval.')}</p></div>}
           <Account lang={lang} status={status} onChange={refresh} partner={accountView==='partner'} />
-          {accountView==='traveler' && !status?.session.authenticated && <button className="account-guest primary" onClick={()=>setSettings(false)}>{visitorText(lang,'로그인 없이 둘러보기','Explore as a guest')}</button>}
+          {accountView==='traveler' && !status?.session.authenticated && <button className="account-guest primary" onClick={closeAccount}>{visitorText(lang,'로그인 없이 둘러보기','Explore as a guest')}</button>}
           </div>
           <div hidden={accountView!=='partner'}>
           {status?.session.role !== "admin" && (

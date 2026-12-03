@@ -1,5 +1,9 @@
 import {renderEssentials,bindEssentials} from './essentials.mjs';
 import {policyHtml,businessLine} from '../policies.mjs';
+// v3 is kept only for rollback (HOME_ROLLBACK_V3=1 serves it at /, /ko/, /en/).
+// Opened directly under /web/v3/, its pages forward to the current site.
+if(location.pathname.startsWith('/web/v3/')){const q=new URLSearchParams(location.search),l=q.get('lang')==='en'?'en':'ko',v=q.get('view')||'home';
+ location.replace(['privacy','terms','help'].includes(v)?'/web/v4/page.html?view='+v+'&lang='+l:v==='routes'?'/'+l+'/?tab=ROUTES':['partner','submit','partner-apply'].includes(v)?'/'+l+'/?tab=TODAY&login=1&account=partner':'/'+l+'/');}
 const params=new URLSearchParams(location.search),lang=(params.get('lang')==='en'||(!params.has('lang')&&location.pathname.startsWith('/en/')))?'en':'ko',en=lang==='en',view=params.get('view')||'home',kind=params.get('kind')||'all';
 const t=(ko,eng)=>en?eng:ko,href=(v='home',extra='')=>'?view='+v+'&lang='+lang+extra;
 const link=(v,label,extra='')=>'<a href="'+href(v,extra)+'">'+label+'</a>',external=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';

@@ -274,3 +274,17 @@ body::before{background:var(--card)}
 h1,h2,h3,.lede,p{word-break:keep-all;overflow-wrap:anywhere}
 /* Tighter top gap between header and the live badge (about 32-48px). */
 .hero .wrap{padding-block:clamp(24px,3vw,44px) 40px}
+/* Policy / help page in the v4 look */
+.policy-page{max-width:880px;display:grid;gap:18px}
+.policy-page h2{margin-bottom:4px}
+.policy-tabs{margin:0}
+.policy-tabs a.tab{text-decoration:none}
+.policy-tabs a[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.policy{display:grid;gap:12px}
+.policy h2{font-size:1.25rem;margin-top:12px}
+.policy p{color:var(--muted);max-width:70ch}
+.policy .notice{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink)}
+.policy .table-wrap{overflow-x:auto}
+.policy table{width:100%;border-collapse:collapse;font-size:.92rem}
+.policy th,.policy td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.policy th{width:32%;font-weight:600}
