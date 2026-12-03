@@ -44,10 +44,10 @@ test("events from every source are normalised and filtered by kind, district and
     ["exhibition", [{ title: "No dates", op_st_dt: "0000-00-00", op_ed_dt: "0000-00-00" }, { title: "Art", op_st_dt: "2026-12-01", op_ed_dt: "2026-12-31" }], "Busan", ""],
     ["experience", [{ MAIN_TITLE: "Aquarium", GUGUN_NM: "해운대구" }], "Busan", ""],
   ]);
-  assert.deepEqual(list.map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light", "Old"]);
+  assert.deepEqual(list.map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light", "No dates", "Old"]);
   const today = "2026-12-03";
-  assert.deepEqual(filterEvents(list, { when: "today" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Light"]);
-  assert.deepEqual(filterEvents(list, { when: "month" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light"]);
+  assert.deepEqual(filterEvents(list, { when: "today" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Light", "No dates"]);
+  assert.deepEqual(filterEvents(list, { when: "month" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light", "No dates"]);
   assert.deepEqual(filterEvents(list, { kind: "show", when: "upcoming" }, today).map((e) => e.title), ["Concert"]);
   assert.deepEqual(filterEvents(list, { gugun: "해운대구", when: "upcoming" }, today).map((e) => e.title).sort(), ["Aquarium", "Light"]);
   const m = mapLinks("광안리 해변", 35.15, 129.12);

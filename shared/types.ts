@@ -49,6 +49,7 @@ export type Conditions = {
   requiredPlaceIds?: string[];
   areaId: string;
   origin: Point;
+  originSource?: "gps" | "area" | "place";
   minutes: number;
   budget: number;
   interests: string[];

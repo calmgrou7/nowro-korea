@@ -25,6 +25,12 @@ export async function loadInitialCatalog(store, areas, load = fetchOpenApi) {
     clearTimeout(timer);
   }
 }
+// Festivals happening now feed Flow A ("near me today"); bounded so a slow
+// provider never blocks the recommendation for long.
+export async function syncLiveEvents(store, areas, load=fetchOpenApi, waitMs=6000) {
+  const festivals = Promise.resolve().then(()=>load('festivals')).then(feed=>{if(feed.status==='ok')ingestPublicContent(store,areas,'festivals',feed.items||[]);}).catch(()=>{});
+  await Promise.race([festivals, new Promise(r=>setTimeout(r,waitMs))]);
+}
 export async function syncTourismCatalog(store, areas, load=fetchOpenApi) {
   await Promise.any([
     load('kor').then(feed=>{if(feed.status!=='ok'||!ingestTourismPlaces(store,areas,feed.items||[]).length)throw Error('NO_READY_PLACES');}),

@@ -32,12 +32,13 @@ export function normalizeEvents(sets) {
     for (const it of items || []) {
       const title = it.MAIN_TITLE || it.title || "";
       if (!title || seen.has(kind + title)) continue;
-      const r = kind === "experience" ? ["0000-01-01", "9999-12-31"] : range(it);
+      // Marine experiences and dateless exhibition venues are open regularly.
+      const r = kind === "experience" ? ["0000-01-01", "9999-12-31"] : range(it) || (kind === "exhibition" && it.title ? ["0000-01-01", "9999-12-31"] : null);
       if (!r) continue;
       seen.add(kind + title);
       out.push({
         kind, title, start: r[0], end: r[1],
-        place: it.MAIN_PLACE || it.PLACE || it.place_nm || "",
+        place: it.MAIN_PLACE || it.PLACE || (/선택/.test(it.place_nm || "") ? "" : it.place_nm || ""),
         gugun: it.GUGUN_NM || "",
         lat: Number(it.LAT) || null, lng: Number(it.LNG) || null,
         image: safeUrl(it.MAIN_IMG_NORMAL),
@@ -83,7 +84,7 @@ async function renderEvents(ctx) {
     const rows = filterEvents(list, state);
     el.querySelector("#fCount").textContent = t(`${rows.length}개 행사`, `${rows.length} events`) + (failed ? t(" · 일부 출처를 잠시 불러오지 못했어요", " · some sources are temporarily unavailable") : "");
     el.querySelector("#fList").innerHTML = rows.length ? rows.slice(0, 120).map((e) => {
-      const m = mapLinks(e.place || e.title, e.lat, e.lng), permanent = e.kind === "experience";
+      const m = mapLinks(e.place || e.title, e.lat, e.lng), permanent = e.start === "0000-01-01";
       return `<article class="card">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc(label[e.kind])}</span><h3>${esc(e.title)}</h3>
         <p class="meta">${permanent ? esc(t("상시 운영", "Open regularly")) : esc(e.start.slice(5).replace("-", ".") + " – " + e.end.slice(5).replace("-", "."))}${e.gugun ? " · " + esc(e.gugun) : ""}</p>${e.place ? `<p class="meta">${esc(e.place)}</p>` : ""}
         <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a>${e.sourceUrl ? ` · <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(t("출처", "Source"))}</a>` : ""}</p>
@@ -187,4 +188,6 @@ function renderPartners(ctx) {
       <a class="btn btn-lime" href="${app("tab=TODAY&login=1&account=partner")}">${esc(t("로그인하고 입점 신청", "Sign in and apply"))}</a></article></div>`;
 }
 
+// Remove pictures the provider will not serve, instead of showing grey boxes.
+if (typeof document !== "undefined") document.addEventListener("error", (ev) => { const img = ev.target; if (img instanceof HTMLImageElement && img.closest(".card")) img.remove(); }, true);
 export const SECTIONS = { events: renderEvents, districts: renderDistricts, courses: renderCourses, shops: renderShops, partners: renderPartners };

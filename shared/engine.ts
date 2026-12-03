@@ -108,7 +108,11 @@ export function calculate(
     ids.length > 8
   )
     return null;
-  if(c.mode==='selected')c={...c,origin:catalog.find(p=>p.id===ids[0])?.point||c.origin,returnPoint:null,deadline:null};
+  if(c.mode==='selected'){
+    const first=catalog.find(p=>p.id===ids[0])?.point;
+    const keep=c.originSource==='gps'&&first&&distance(c.origin,first)<20;
+    c={...c,origin:keep?c.origin:first||c.origin,returnPoint:null,deadline:null};
+  }
   const start = new Date(c.startAt),
     limit = Math.min(
       c.minutes,
@@ -205,6 +209,9 @@ export function calculate(
     conditions: c,
   };
 }
+function liveOn(p: Place, date: string) {
+  return p.category === "event" && !!p.availableUntil && p.availableUntil >= date && (!p.availableFrom || p.availableFrom <= date);
+}
 export function recommend(c: Conditions, catalog: Place[]): Route[] {
   validateConditions(c);
   if(c.mode==='selected'){
@@ -237,6 +244,8 @@ export function recommend(c: Conditions, catalog: Place[]): Route[] {
     .sort(
       (a, b) =>
         Number(b.id === c.requiredPlaceId || c.requiredPlaceIds?.includes(b.id)) - Number(a.id === c.requiredPlaceId || c.requiredPlaceIds?.includes(a.id)) ||
+        // Flow A: something happening today beats a permanent sight at equal standing.
+        Number(liveOn(b, firstDate)) - Number(liveOn(a, firstDate)) ||
         Number(visitHoursStatus(a)==='unknown') - Number(visitHoursStatus(b)==='unknown') ||
         Number(placePricing(a).unknown) - Number(placePricing(b).unknown) ||
         Number(c.interests.includes(b.category)) -
@@ -277,6 +286,8 @@ export function recommend(c: Conditions, catalog: Place[]): Route[] {
           )
             ? 60
             : 0) +
+          // An event on today is worth a short detour (about 40 min of travel).
+          (liveOn(catalog.find((p) => p.id === s.placeId)!, firstDate) ? 30 : 0) +
           10,
         0,
       ) -

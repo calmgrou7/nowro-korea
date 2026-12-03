@@ -1,4 +1,4 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203d";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203e";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
@@ -381,4 +381,22 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.setAttribute("href", 
 for (const [id, s, ko, enLabel] of [["live", "events", "행사 전체 보기", "See all events"], ["districts", "districts", "16개 구·군 전체 보기", "All 16 districts"], ["courses", "courses", "코스 만들기 안내", "How courses work"], ["shops", "shops", "가게 전체 보기", "All local shops"], ["partners", "partners", "입점 안내 자세히", "Partner details"]]) {
   const head = document.querySelector(`#${id} .sec-head`) || document.querySelector(`#${id} .partner-copy`);
   if (head) head.insertAdjacentHTML("beforeend", `<a class="more-link" href="${sectionUrl(s)}">${esc(t(ko, enLabel))} →</a>`);
+}
+
+// The home planner passes its choices to the app (area + interests).
+{
+  const areaOf = { haeundae: "haeundae", gwangalli: "gwangalli", nampo: "jung", yeongdo: "yeongdo", gamcheon: "saha", gijang: "gijang" };
+  const interestOf = { festival: "event", culture: "culture", food: "food", sea: "sea", shopping: "shopping" };
+  const go = document.getElementById("planGo");
+  const update = () => {
+    const area = areaOf[document.getElementById("pDistrict").value] || "";
+    const picks = [...document.querySelectorAll('#chips .chip[aria-pressed="true"]')].map((b) => interestOf[b.dataset.id]).filter(Boolean);
+    const q = new URLSearchParams({ tab: "ROUTES" });
+    if (area) q.set("area", area);
+    if (picks.length) q.set("interests", [...new Set(picks.concat(picks.includes("food") ? ["cafe"] : []))].join(","));
+    go.href = "/" + lang + "/?" + q;
+  };
+  document.getElementById("pDistrict").addEventListener("change", update);
+  document.getElementById("chips").addEventListener("click", () => setTimeout(update, 0));
+  update();
 }

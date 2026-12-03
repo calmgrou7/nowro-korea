@@ -12,7 +12,7 @@ import { extract } from "./ai.mjs";
 import { AuthService } from "./auth.mjs";
 import { androidAssociation } from "../shared/android-app.mjs";
 import { fetchOpenApi, openApiSources, festivalHero } from "./busan-openapi.mjs";
-import { syncTourismCatalog, loadInitialCatalog, ingestPublicContent } from './tourism-catalog.mjs';
+import { syncTourismCatalog, syncLiveEvents, loadInitialCatalog, ingestPublicContent } from './tourism-catalog.mjs';
 import { boardPosts, saveBoardPost } from './boards.mjs';
 import { nearbyShops } from './nearby.mjs';
 import { exhibitionLocation } from './exhibition-location.mjs';
@@ -419,7 +419,7 @@ export function createApp(store, options = {}) {
           out = store.wallet(s);
           break;
         case "POST /api/recommend":
-          if (process.env.KTO_KOREAN_API_KEY) await syncTourismCatalog(store, areas);
+          if (process.env.KTO_KOREAN_API_KEY) await Promise.all([syncTourismCatalog(store, areas), syncLiveEvents(store, areas)]);
           out = recommendationResponse(body.conditions,store.catalog().filter(p => !process.env.KTO_KOREAN_API_KEY || !p.sample));
           break;
         case "POST /api/recalculate": {

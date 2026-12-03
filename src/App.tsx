@@ -141,6 +141,7 @@ export default function App() {
       .catch(() => {});
   }, []);
   const [oauthHandled, setOauthHandled] = useState(false);
+  const [locationAsk, setLocationAsk] = useState(false);
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("listing");
     if (id)
@@ -493,8 +494,7 @@ export default function App() {
 
   function gps() {
     if (!consent.location) {
-      setAccountView('preferences'); setSettings(true);
-      setToast(T("gpsConsent"));
+      setLocationAsk(true);
       return;
     }
     if (!navigator.geolocation) {
@@ -513,7 +513,7 @@ export default function App() {
         )[0];
         if (!a || distance(a.point, point) > 8) setToast(T("gpsOutside"));
         else {
-          setC((old) => ({ ...old, areaId: a.id, origin: point }));
+          setC((old) => ({ ...old, areaId: a.id, origin: point, originSource: "gps" }));
           setToast(T("districtSuggested"));
         }
         setBusy(false);
@@ -594,6 +594,22 @@ export default function App() {
     if (keys.every((k) => k === "lang" || k.startsWith("utm_") || k === "gclid" || k === "fbclid"))
       window.location.replace(lang === "ko" ? "/ko/" : "/en/");
   }, [tab, role]);
+  // Entry links from the course page and the home planner.
+  const entryHandled = useRef(false);
+  useEffect(() => {
+    if (entryHandled.current || !catalog) return;
+    entryHandled.current = true;
+    const q = new URLSearchParams(location.search);
+    const area = q.get("area");
+    const interests = (q.get("interests") || "").split(",").filter((x) => ["sea","food","cafe","culture","experience","shopping","wellness","event"].includes(x));
+    if ((area && catalog.areas.some((x) => x.id === area)) || interests.length)
+      setC((old) => {
+        const pick = catalog.areas.find((x) => x.id === area);
+        return { ...old, ...(pick ? { areaId: pick.id, origin: pick.point, originSource: "area" } : {}), ...(interests.length ? { interests: interests.slice(0, 8) } : {}) };
+      });
+    if (q.get("start") === "near") { setTab("ROUTES"); gps(); }
+    if (q.get("mode") === "selected") openRouteLibrary();
+  }, [catalog]);
   // Closing the sign-in dialog on the old in-app home returns to the public home.
   function closeAccount() {
     setSettings(false);
@@ -2379,7 +2395,8 @@ export default function App() {
                       <a
                         className="icon-btn"
                         aria-label={T("directions")}
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${p.point.lat},${p.point.lng}&travelmode=${selected.conditions.transport === "walk" ? "walking" : selected.conditions.transport === "car" ? "driving" : "transit"}`}
+                        // Google directions do not cover walking/transit in Korea; Kakao Map does.
+                        href={`https://map.kakao.com/link/to/${encodeURIComponent(p.name?.ko || p.name?.en || "")},${p.point.lat},${p.point.lng}`}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -2522,7 +2539,7 @@ export default function App() {
             </button>
             <a
               className="primary"
-              href={`https://www.google.com/maps/dir/?api=1&destination=${place.point.lat},${place.point.lng}`}
+              href={`https://map.kakao.com/link/to/${encodeURIComponent(place.name?.ko || place.name?.en || "")},${place.point.lat},${place.point.lng}`}
               target="_blank"
               rel="noreferrer"
             >
@@ -2557,6 +2574,21 @@ export default function App() {
               </button>
             </div>
           )}
+        </Modal>
+      )}
+      {locationAsk && (
+        <Modal title={visitorText(lang, "내 위치 사용", "Use my location")} close={() => setLocationAsk(false)}>
+          <p>{visitorText(lang, "지금 있는 곳 근처의 코스를 추천하려고 위치를 한 번 사용합니다. 동의하면 출발 위치를 코스 계산과 저장에 쓰고, 설정에서 언제든 철회할 수 있어요.", "We use your location once to suggest a route near you. If you agree, your start point is used to calculate and save routes; you can withdraw any time in settings.")}</p>
+          <div className="modal-actions">
+            <button className="primary" onClick={() => action(async () => {
+              const next = { ...consent, location: true };
+              await api("consent", next);
+              setConsent(next);
+              setLocationAsk(false);
+              setTimeout(gps, 0);
+            })}>{visitorText(lang, "동의하고 내 위치 사용", "Agree and use my location")}</button>
+            <button className="secondary" onClick={() => setLocationAsk(false)}>{visitorText(lang, "동네 직접 고르기", "Pick a neighborhood instead")}</button>
+          </div>
         </Modal>
       )}
       {settings && (

@@ -33,3 +33,28 @@ test("Google sign-in address comes from SUPABASE_URL, not a hard-coded project",
     store.close();
   }
 });
+
+test("Flow B keeps a device start point so travel to the first stop counts; other starts begin at the first stop", async () => {
+  const { recommend, estimate } = await import("../shared/engine.ts");
+  const { places } = await import("../shared/catalog.ts");
+  const ps = [0, 1].map((n) => ({ ...places[0], id: "pick-" + n, point: { lat: 35.15, lng: 129.1 + n * 0.02 }, published: true, planningEstimate: true, category: "culture", availableFrom: undefined, availableUntil: undefined }));
+  const here = { lat: 35.15, lng: 129.06 };
+  const c = { mode: "selected", areaId: ps[0].areaId, origin: here, originSource: "gps", requiredPlaceIds: ["pick-1", "pick-0"], minutes: 240, budget: 0, interests: [], transport: "walk", companion: "solo", startAt: "2026-11-19T10:00:00+09:00", returnPoint: null, deadline: null, children: false, accessible: false, diet: "", tripStart: "", tripEnd: "", allowPlanningEstimates: true };
+  const [r] = recommend(c, ps);
+  assert.equal(r.stops[0].placeId, "pick-0", "nearest chosen stop first from where I am");
+  assert.equal(r.stops[0].travel, estimate(here, ps[0].point, "walk"));
+  const [r2] = recommend({ ...c, originSource: "area" }, ps);
+  assert.equal(r2.stops[0].travel, 0);
+});
+
+test("Flow A puts an event happening today ahead of an equal permanent sight", async () => {
+  const { recommend } = await import("../shared/engine.ts");
+  const { places } = await import("../shared/catalog.ts");
+  const base = { ...places[0], published: true, planningEstimate: true, availableFrom: undefined, availableUntil: undefined, point: { lat: 35.15, lng: 129.1 } };
+  const sights = Array.from({ length: 9 }, (_, n) => ({ ...base, id: "sight-" + n, category: "culture", point: { lat: 35.15, lng: 129.1 + n * 0.0005 } }));
+  const fest = { ...base, id: "fest", category: "event", availableFrom: "2026-11-01", availableUntil: "2026-12-31", point: { lat: 35.15, lng: 129.11 } };
+  const c = { areaId: base.areaId, origin: { lat: 35.15, lng: 129.1 }, minutes: 300, budget: 1000000, interests: [], transport: "walk", companion: "solo", startAt: "2026-11-19T10:00:00+09:00", returnPoint: null, deadline: null, children: false, accessible: false, diet: "", tripStart: "", tripEnd: "", allowPlanningEstimates: true };
+  const routes = recommend(c, [...sights, fest]);
+  assert.ok(routes.length > 0);
+  assert.ok(routes.some((r) => r.stops.some((s) => s.placeId === "fest")), "today's festival is among the candidates even though nine sights are closer");
+});

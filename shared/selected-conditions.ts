@@ -10,7 +10,9 @@ export function selectedConditions(c: Conditions, points: Pick<Place, "id" | "ar
     mode: "selected",
     startAt: Number.isFinite(start) && start > now ? c.startAt : new Date(now).toISOString(),
     areaId: points[0].areaId,
-    origin: points[0].point,
+    // A device location (Flow B from "near me") is kept so travel to the first
+    // stop counts; otherwise the route starts at the first chosen stop.
+    origin: c.originSource === "gps" ? c.origin : points[0].point,
     requiredPlaceId: undefined,
     requiredPlaceIds: [...new Set(points.map((p) => p.id))],
     returnPoint: null,
