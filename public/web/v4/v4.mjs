@@ -1,4 +1,12 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203a";
+
+// Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
+// the URL fragment. Only the app can finish sign-in, so hand the fragment over
+// before anything else runs, exactly as the v3 home did.
+if (/(?:^|[#&])(?:access_token|refresh_token|error|error_code|error_description)=/.test(location.hash)) {
+  location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY" + location.hash);
+  throw new Error("Handing sign-in over to the app");
+}
 
 // NOWRO v4 homepage. All event and place data comes from the server's
 // /api/v3/listings relay (TourAPI, Busan open data, KOPIS). Nothing here is
@@ -58,6 +66,10 @@ signin.href = app("tab=TODAY&login=1");
 signin.textContent = t("로그인", "Sign in");
 const plan = document.getElementById("plan");
 plan.href = app("tab=ROUTES");
+fetch("/api/status", { signal: AbortSignal.timeout(10000) })
+  .then((r) => r.json())
+  .then((s) => { if (s?.session?.authenticated) signin.textContent = t("내 계정", "My account"); })
+  .catch(() => { /* keep the sign-in link */ });
 plan.textContent = t("코스 만들기", "Plan a route");
 
 document.getElementById("main").innerHTML = `
