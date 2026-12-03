@@ -6,7 +6,8 @@ import vm from "node:vm";
 test("PWA keeps APIs and Android trust files online-only and shows offline navigation page", async () => {
   const handlers = {},
     deleted = [],
-    stored = [];
+    stored = [],
+    took = {};
   const offline = { offline: true };
   const cache = {
     addAll: async () => {},
@@ -21,6 +22,8 @@ test("PWA keeps APIs and Android trust files online-only and shows offline navig
       addEventListener: (name, callback) => {
         handlers[name] = callback;
       },
+      skipWaiting: async () => { took.skip = true; },
+      clients: { claim: async () => { took.claim = true; } },
     },
     caches: {
       open: async () => cache,
@@ -41,6 +44,7 @@ test("PWA keeps APIs and Android trust files online-only and shows offline navig
   });
   await task;
   assert.deepEqual(deleted, ["nowro-shell-v11"]);
+  assert.equal(took.claim, true, "an updated worker takes over open pages at once");
   for (const path of [
     "/api/status",
     "/api/wallet",

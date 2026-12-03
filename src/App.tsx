@@ -585,6 +585,14 @@ export default function App() {
   function goPublicHome() {
     window.location.assign(lang === "ko" ? "/ko/" : "/en/");
   }
+  // When the app lands on a bare home address (/ko/, /en/ with no app query),
+  // for example through Back, load the v4 home the server serves there.
+  useEffect(() => {
+    if (!import.meta.env.PROD || tab !== "NOW" || role !== "traveler") return;
+    const keys = [...new URLSearchParams(location.search).keys()];
+    if (keys.every((k) => k === "lang" || k.startsWith("utm_") || k === "gclid" || k === "fbclid"))
+      window.location.replace(lang === "ko" ? "/ko/" : "/en/");
+  }, [tab, role]);
   // Closing the sign-in dialog on the old in-app home returns to the public home.
   function closeAccount() {
     setSettings(false);

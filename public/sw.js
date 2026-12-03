@@ -1,11 +1,12 @@
-const CACHE = "nowro-shell-v12";
+const CACHE = "nowro-shell-v13";
+// v13: take over at once so returning visitors stop using an older worker,
+// and never pre-cache the home page (it is v4 now and always loaded fresh).
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(CACHE)
       .then((c) =>
         c.addAll([
-          "/",
           "/brand/logo.webp",
           "/favicon.png",
           "/icon-192.png",
@@ -13,7 +14,8 @@ self.addEventListener("install", (e) =>
           "/manifest.webmanifest",
           "/offline.html",
         ]),
-      ),
+      )
+      .then(() => self.skipWaiting()),
   ),
 );
 self.addEventListener("activate", (e) =>
@@ -26,7 +28,8 @@ self.addEventListener("activate", (e) =>
             .filter((k) => k.startsWith("nowro-shell-") && k !== CACHE)
             .map((k) => caches.delete(k)),
         ),
-      ),
+      )
+      .then(() => self.clients.claim()),
   ),
 );
 self.addEventListener("fetch", (e) => {
@@ -45,7 +48,7 @@ self.addEventListener("fetch", (e) => {
         if (
           r.ok &&
           !u.search &&
-          ["document", "script", "style", "image"].includes(
+          ["script", "style", "image"].includes(
             e.request.destination,
           )
         ) {
