@@ -154,3 +154,45 @@ async function loadDistrict(d, type, source, serviceKey, fetchImpl, key, hit) {
   districtCache.set(key, { at: Date.now(), value });
   return value;
 }
+
+// ---- Place / festival details (TourAPI detailCommon2 + detailIntro2) ----
+const detailCache = new Map();
+const INTRO_FIELDS = ['usetime', 'usetimeculture', 'usetimeleports', 'opentime', 'opentimefood', 'restdate', 'restdateculture', 'restdateleports', 'restdatefood', 'restdateshopping', 'usefee', 'usetimefestival', 'eventstartdate', 'eventenddate', 'eventplace', 'playtime', 'program', 'agelimit', 'parking', 'parkingculture', 'parkingfood', 'parkingshopping', 'firstmenu', 'treatmenu', 'infocenter', 'infocenterculture', 'infocenterfood', 'infocentershopping', 'infocenterleports', 'sponsor1', 'sponsor1tel', 'chkbabycarriage', 'chkpet'];
+const clean = (v) => String(v ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+export async function fetchPlaceDetail(lang, contentId, contentTypeId, { fetchImpl = fetch, env = process.env } = {}) {
+  if (!/^\d{1,12}$/.test(contentId || '') || (contentTypeId && !/^\d{1,3}$/.test(contentTypeId))) return { status: 'invalid_id' };
+  const type = lang === 'en' ? 'eng' : 'kor';
+  const source = SOURCES[type];
+  const serviceKey = env[source.key];
+  if (!serviceKey) return { status: 'not_configured' };
+  const key = `${type}:${contentId}:${contentTypeId || ''}`;
+  const hit = detailCache.get(key);
+  if (hit && Date.now() - hit.at < 6 * 3600000) return hit.value;
+  const call = async (op, extra) => {
+    const q = new URLSearchParams({ serviceKey, MobileOS: 'ETC', MobileApp: 'NOWRO', _type: 'json', contentId, ...extra });
+    const r = await fetchImpl(`${source.endpoint}/${op}?${q}`, { signal: AbortSignal.timeout(12000) });
+    if (!r.ok) throw new Error('OPEN_API_' + r.status);
+    const p = await r.json();
+    const item = p.response?.body?.items?.item;
+    return (Array.isArray(item) ? item[0] : item) || {};
+  };
+  try {
+    const common = await call('detailCommon2', {});
+    const typeId = contentTypeId || common.contenttypeid || '';
+    const intro = typeId ? await call('detailIntro2', { contentTypeId: typeId }).catch(() => ({})) : {};
+    const info = {};
+    for (const f of INTRO_FIELDS) if (clean(intro[f])) info[f] = clean(intro[f]);
+    const value = {
+      status: 'ok', contentId, contentTypeId: typeId, lang: type === 'eng' ? 'en' : 'ko',
+      title: clean(common.title), overview: clean(common.overview).slice(0, 4000), address: [clean(common.addr1), clean(common.addr2)].filter(Boolean).join(' '),
+      tel: clean(common.tel), homepage: (String(common.homepage || '').match(/https?:\/\/[^"'\s<>]+/) || [''])[0],
+      image: String(common.firstimage || '').replace(/^http:/, 'https:'), lat: Number(common.mapy) || null, lng: Number(common.mapx) || null,
+      info, source: { name: source.name, url: 'https://api.visitkorea.or.kr/' }, checkedAt: new Date().toISOString(),
+    };
+    detailCache.set(key, { at: Date.now(), value });
+    if (detailCache.size > 2000) detailCache.delete(detailCache.keys().next().value);
+    return value;
+  } catch {
+    return hit ? { ...hit.value, stale: true } : { status: 'temporarily_unavailable' };
+  }
+}

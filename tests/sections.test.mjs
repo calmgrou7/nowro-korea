@@ -53,3 +53,38 @@ test("events from every source are normalised and filtered by kind, district and
   const m = mapLinks("광안리 해변", 35.15, 129.12);
   assert.ok(m.kakao.startsWith("https://map.kakao.com/link/map/") && m.naver.startsWith("https://map.naver.com/"));
 });
+
+test("place and festival details come from TourAPI detail endpoints with input checks", async () => {
+  const { fetchPlaceDetail } = await import("../server/busan-openapi.mjs");
+  const calls = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url); calls.push(u.pathname.split("/").pop());
+    const op = calls.at(-1);
+    const item = op === "detailCommon2"
+      ? { title: "해동용궁사", overview: "바다 위 <b>사찰</b><br>일출 명소", addr1: "부산 기장군", tel: "051-722-7744", homepage: '<a href="https://www.yongkungsa.or.kr">홈</a>', contenttypeid: "12", mapx: "129.22", mapy: "35.18" }
+      : { usetime: "04:30~19:20", restdate: "연중무휴", parking: "가능" };
+    return new Response(JSON.stringify({ response: { header: { resultCode: "0000" }, body: { items: { item: [item] } } } }));
+  };
+  const d = await fetchPlaceDetail("ko", "126516", "", { fetchImpl, env: { KTO_KOREAN_API_KEY: "k" } });
+  assert.equal(d.status, "ok");
+  assert.deepEqual(calls, ["detailCommon2", "detailIntro2"]);
+  assert.equal(d.overview, "바다 위 사찰\n일출 명소");
+  assert.equal(d.homepage, "https://www.yongkungsa.or.kr");
+  assert.equal(d.info.usetime, "04:30~19:20");
+  assert.equal((await fetchPlaceDetail("ko", "../x", "", { fetchImpl, env: { KTO_KOREAN_API_KEY: "k" } })).status, "invalid_id");
+  let code; await v3Api({ method: "GET" }, new URL("https://n/api/v4/detail?lang=ko&id=1&evil=1"), (c) => { code = c; });
+  assert.equal(code, 400);
+});
+
+test("every card opens an in-site detail with a shareable address", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sec = readFileSync(new URL("../public/web/v4/sections.mjs", import.meta.url), "utf8");
+  const det = readFileSync(new URL("../public/web/v4/detail.mjs", import.meta.url), "utf8");
+  const home = readFileSync(new URL("../public/web/v4/v4.mjs", import.meta.url), "utf8");
+  for (const s of ["openDetail(entryOf", "openDetail(placeEntry", "openDetail(shopEntry"]) assert.ok(sec.includes(s), s);
+  assert.ok(home.includes("openDetail(entryOf(rows["));
+  assert.ok(det.includes('q.set("item", itemKey(entry))') && det.includes('addEventListener("popstate"'));
+  assert.ok(det.includes("/api/performance-detail?id=") && det.includes("/api/v4/detail?lang="));
+  assert.ok(det.includes('sessionStorage.setItem("nowro-pick"'));
+  assert.ok(!/style="/.test(det), "no inline styles (CSP)");
+});

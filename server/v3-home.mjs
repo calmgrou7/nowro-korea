@@ -1,4 +1,4 @@
-import {fetchOpenApi,fetchDistrictPlaces,BUSAN_DISTRICTS} from './busan-openapi.mjs';
+import {fetchOpenApi,fetchDistrictPlaces,BUSAN_DISTRICTS,fetchPlaceDetail} from './busan-openapi.mjs';
 import {kopisPerformances} from './kopis.mjs';
 const sources={kor:'kor',eng:'eng',festival:'festivals',performance:'performance',exhibition:'exhibitions',experience:'ocean'};
 // The v4 homepage is the default. The old HOMEPAGE_VERSION setting is ignored
@@ -20,6 +20,12 @@ export function homepageRequest(url){
  return ['/', '/ko/', '/en/'].includes(url.pathname)&&![...url.searchParams.keys()].some(k=>!['lang','utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].includes(k));
 }
 export async function v3Api(req,url,send){
+ if(url.pathname==='/api/v4/detail'){
+  if(req.method!=='GET'){send(405,{error:'method'});return true;}
+  if([...url.searchParams.keys()].some(k=>!['lang','id','type'].includes(k))){send(400,{error:'invalid'});return true;}
+  const data=await fetchPlaceDetail(url.searchParams.get('lang')==='en'?'en':'ko',url.searchParams.get('id')||'',url.searchParams.get('type')||'');
+  send(data.status==='ok'?200:data.status==='invalid_id'?400:503,data);return true;
+ }
  if(url.pathname==='/api/v4/districts'){send(200,{districts:BUSAN_DISTRICTS});return true;}
  if(url.pathname==='/api/v4/places'){
   if(req.method!=='GET'){send(405,{error:'method'});return true;}

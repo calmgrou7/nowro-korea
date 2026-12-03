@@ -1,5 +1,6 @@
 // Section pages for the top menu: /ko|en/events, districts, courses, shops, partners.
 // All listings come from the server's public-data relays; keys stay server-side.
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203h";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? String(u).replace(/^http:/, "https:") : "");
 const koreaToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -43,6 +44,12 @@ export function normalizeEvents(sets) {
         lat: Number(it.LAT) || null, lng: Number(it.LNG) || null,
         image: safeUrl(it.MAIN_IMG_NORMAL),
         source: it.sourceLabel || label, sourceUrl: safeUrl(it.sourceUrl) || fallbackUrl,
+        address: it.ADDR1 && it.ADDR1 !== (it.MAIN_PLACE || it.PLACE) ? it.ADDR1 : "",
+        tel: it.CNTCT_TEL || "", fee: it.USAGE_AMOUNT || "",
+        text: String(it.ITEMCNTNTS || it.SUBTITLE || "").slice(0, 1500),
+        kopisId: it.kopisId || "", ktoId: it.ktoContentId || "",
+        id: String(it.UC_SEQ || it.res_no || it.kopisId || title),
+        raw: it,
       });
     }
   return out;
@@ -85,16 +92,23 @@ async function renderEvents(ctx) {
     el.querySelector("#fCount").textContent = t(`${rows.length}개 행사`, `${rows.length} events`) + (failed ? t(" · 일부 출처를 잠시 불러오지 못했어요", " · some sources are temporarily unavailable") : "");
     el.querySelector("#fList").innerHTML = rows.length ? rows.slice(0, 120).map((e) => {
       const m = mapLinks(e.place || e.title, e.lat, e.lng), permanent = e.start === "0000-01-01";
-      return `<article class="card">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc(label[e.kind])}</span><h3>${esc(e.title)}</h3>
+      return `<article class="card" data-i="${rows.indexOf(e)}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc(label[e.kind])}</span><h3><button type="button" class="card-open">${esc(e.title)}</button></h3>
         <p class="meta">${permanent ? esc(t("상시 운영", "Open regularly")) : esc(e.start.slice(5).replace("-", ".") + " – " + e.end.slice(5).replace("-", "."))}${e.gugun ? " · " + esc(e.gugun) : ""}</p>${e.place ? `<p class="meta">${esc(e.place)}</p>` : ""}
         <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a>${e.sourceUrl ? ` · <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(t("출처", "Source"))}</a>` : ""}</p>
-        <a class="btn btn-lime" href="${app("tab=ROUTES&mode=selected")}">${esc(t("코스에 넣기", "Add to a route"))}</a></div></article>`;
+        <button type="button" class="btn btn-lime card-open">${esc(t("자세히 보기", "View details"))}</button></div></article>`;
     }).join("") : `<div class="empty">${esc(t("조건에 맞는 행사가 없어요. 기간을 넓혀 보세요.", "No events match. Try a longer period."))}</div>`;
   };
+  const entryOf = (e) => ({ ...e, key: e.kind + ":" + e.id, tag: label[e.kind], dates: e.start === "0000-01-01" ? t("상시 운영", "Open regularly") : e.start + " – " + e.end });
+  el.querySelector("#fList").addEventListener("click", (ev) => {
+    if (!ev.target.closest(".card-open")) return;
+    const card = ev.target.closest(".card"); const rows = filterEvents(list, state);
+    const e = rows[Number(card?.dataset.i)]; if (e) openDetail(entryOf(e), { t, lang: ctx.lang, app });
+  });
   el.querySelector("#fKind").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (!b) return; el.querySelectorAll("#fKind .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b))); state.kind = b.dataset.k; draw(); });
   el.querySelector("#fGu").addEventListener("change", (ev) => { state.gugun = ev.target.value; draw(); });
   el.querySelector("#fWhen").addEventListener("change", (ev) => { state.when = ev.target.value; draw(); });
   draw();
+  openFromUrl(list.map(entryOf), { t, lang: ctx.lang, app });
 }
 
 // ---------- districts ----------
@@ -110,7 +124,7 @@ async function renderDistricts(ctx) {
   const load = async () => {
     const mine = ++seq;
     el.querySelectorAll("#dTabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === current.id)));
-    history.replaceState(null, "", location.pathname + "?d=" + current.id);
+    { const q = new URLSearchParams(location.search); q.set("d", current.id); history.replaceState(history.state, "", location.pathname + "?" + q); }
     el.querySelector("#dCount").textContent = t("불러오는 중…", "Loading…");
     el.querySelector("#dList").innerHTML = "";
     let data;
@@ -127,12 +141,19 @@ async function renderDistricts(ctx) {
       el.querySelector("#dCount").textContent = t(`${en ? current.en : current.ko} · 장소 ${rows.length}곳`, `${current.en} · ${rows.length} places`);
       el.querySelector("#dList").innerHTML = rows.length ? rows.slice(0, shown).map((p) => {
         const lat = Number(p.mapy), lng = Number(p.mapx), m = mapLinks(p.title, lat, lng), img = safeUrl(p.firstimage || p.firstimage2);
-        return `<article class="card">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc((TYPE[p.contenttypeid] || ["", ""])[en ? 1 : 0])}</span><h3>${esc(p.title)}</h3><p class="meta">${esc(p.addr1 || "")}</p>
-          <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a></p></div></article>`;
+        return `<article class="card" data-id="${esc(p.contentid)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc((TYPE[p.contenttypeid] || ["", ""])[en ? 1 : 0])}</span><h3><button type="button" class="card-open">${esc(p.title)}</button></h3><p class="meta">${esc(p.addr1 || "")}</p>
+          <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a></p><button type="button" class="btn btn-lime card-open">${esc(t("자세히 보기", "View details"))}</button></div></article>`;
       }).join("") + (rows.length > shown ? `<button type="button" class="btn btn-ghost" id="dMore">${esc(t(`더 보기 (${rows.length - shown}곳 더)`, `Show more (${rows.length - shown} more)`))}</button>` : "") : `<div class="empty">${esc(t("이 조건의 장소가 아직 없어요.", "No places for this filter yet."))}</div>`;
       el.querySelector("#dMore")?.addEventListener("click", () => { shown += 120; draw(); });
     };
     let shown = 120;
+    const placeEntry = (p) => ({ kind: "place", key: "place:" + p.contentid, id: p.contentid, ktoId: p.contentid, ktoType: p.contenttypeid, title: p.title, address: p.addr1 || "", tel: p.tel || "", lat: Number(p.mapy), lng: Number(p.mapx), image: safeUrl(p.firstimage || p.firstimage2), tag: (TYPE[p.contenttypeid] || ["", ""])[en ? 1 : 0], source: t("한국관광공사 TourAPI", "Korea Tourism Organization TourAPI"), sourceUrl: "https://api.visitkorea.or.kr/", raw: p });
+    el.querySelector("#dList").onclick = (ev) => {
+      if (!ev.target.closest(".card-open")) return;
+      const p = items.find((x) => String(x.contentid) === ev.target.closest(".card")?.dataset.id);
+      if (p) openDetail(placeEntry(p), { t, lang, app });
+    };
+    openFromUrl(items.map(placeEntry), { t, lang, app });
     el.querySelector("#dType").onclick = (ev) => { const b = ev.target.closest(".chip"); if (!b) return; typeFilter = b.dataset.k; el.querySelectorAll("#dType .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b))); draw(); };
     draw();
   };
@@ -169,9 +190,12 @@ async function renderShops(ctx) {
   el.querySelector("#sCount").textContent = t(`제휴 가게 ${shops.length}곳`, `${shops.length} partner shops`);
   el.querySelector("#sList").innerHTML = shops.map((s) => {
     const d = s.data, img = typeof d.images?.[0] === "string" && d.images[0].startsWith("data:image/") ? d.images[0] : "", m = mapLinks((en ? d.titleEn : d.titleKo) + " " + (d.address || ""), NaN, NaN);
-    return `<article class="card" data-place="${esc(s.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="card-b"><h3>${esc(en ? d.titleEn : d.titleKo)}</h3><p>${esc(en ? d.summaryEn : d.summaryKo)}</p><p class="meta">${esc(d.address || "")}${d.hours ? " · " + esc(d.hours) : ""}</p><p class="coupons"></p>
+    return `<article class="card" data-place="${esc(s.id)}" data-i="${shops.indexOf(s)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="card-b"><h3><button type="button" class="card-open">${esc(en ? d.titleEn : d.titleKo)}</button></h3><p>${esc(en ? d.summaryEn : d.summaryKo)}</p><p class="meta">${esc(d.address || "")}${d.hours ? " · " + esc(d.hours) : ""}</p><p class="coupons"></p>
       <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a></p></div></article>`;
   }).join("");
+  const shopEntry = (s) => { const d = s.data; return { kind: "shop", key: "shop:" + s.id, id: s.id, title: en ? d.titleEn : d.titleKo, address: d.address || "", tel: d.contact || "", text: [en ? d.descriptionEn : d.descriptionKo, d.hours ? t("영업시간: ", "Hours: ") + d.hours : "", d.menu ? t("메뉴: ", "Menu: ") + d.menu : ""].filter(Boolean).join("\n\n"), image: typeof d.images?.[0] === "string" && d.images[0].startsWith("data:image/") ? d.images[0] : "", tag: t("제휴 가게", "Partner shop"), raw: { routePlaceId: s.id, title: d.titleKo, MAIN_TITLE: d.titleKo } }; };
+  el.querySelector("#sList").addEventListener("click", (ev) => { if (!ev.target.closest(".card-open")) return; const s = shops[Number(ev.target.closest(".card")?.dataset.i)]; if (s) openDetail(shopEntry(s), { t, lang: ctx.lang, app }); });
+  openFromUrl(shops.map(shopEntry), { t, lang: ctx.lang, app });
   for (const card of el.querySelectorAll("[data-place]")) {
     getJson("/api/shop/public-offers?placeId=" + encodeURIComponent(card.dataset.place)).then((o) => {
       if (o.coupons?.length) card.querySelector(".coupons").textContent = t("쿠폰: ", "Coupons: ") + o.coupons.map((c) => c.title).join(" · ");

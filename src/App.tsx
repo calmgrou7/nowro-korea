@@ -612,6 +612,15 @@ export default function App() {
         return { ...old, ...(pick ? { areaId: pick.id, origin: pick.point, originSource: "area" } : {}), ...(interests.length ? { interests: interests.slice(0, 8) } : {}) };
       });
     if (q.get("start") === "near") { setTab("ROUTES"); gps(); }
+    // "Add to my route" from a detail sheet on the public pages hands over
+    // the item; it is added to the saved places used by route B.
+    if (q.get("pick") === "1") {
+      try {
+        const item = JSON.parse(sessionStorage.getItem("nowro-pick") || "null");
+        sessionStorage.removeItem("nowro-pick");
+        if (item && savedPlaceId(item) && !readSavedPlaces().some((p) => savedPlaceId(p) === savedPlaceId(item))) writeSavedPlaces([...readSavedPlaces(), item]);
+      } catch { /* storage blocked or bad data: open route B without a pick */ }
+    }
     if (q.get("mode") === "selected") openRouteLibrary();
   }, [catalog, consentReady]);
   // Closing the sign-in dialog on the old in-app home returns to the public home.

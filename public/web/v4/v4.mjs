@@ -1,4 +1,5 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203g";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203h";
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203h";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
@@ -248,7 +249,7 @@ function renderBoard(items, checkedAt) {
   boardEvents = items
     .map((it) => ({ it, r: eventRange(it) }))
     .filter(({ it, r }) => r && r[1] >= today && r[0] <= soon && !seen.has(it.MAIN_TITLE) && seen.add(it.MAIN_TITLE))
-    .map(({ it, r }) => ({ title: it.MAIN_TITLE, place: it.MAIN_PLACE || it.PLACE || "", gugun: it.GUGUN_NM || "", start: r[0], end: r[1], kind: it.kopisId ? "show" : "festival", image: safeUrl(it.MAIN_IMG_NORMAL), source: it.sourceLabel || "", sourceUrl: safeUrl(it.sourceUrl) }))
+    .map(({ it, r }) => ({ title: it.MAIN_TITLE, place: it.MAIN_PLACE || it.PLACE || "", gugun: it.GUGUN_NM || "", start: r[0], end: r[1], kind: it.kopisId ? "show" : "festival", image: safeUrl(it.MAIN_IMG_NORMAL), source: it.sourceLabel || "", sourceUrl: safeUrl(it.sourceUrl), kopisId: it.kopisId || "", ktoId: it.ktoContentId || "", id: String(it.UC_SEQ || it.kopisId || it.MAIN_TITLE), address: it.ADDR1 && it.ADDR1 !== (it.MAIN_PLACE || it.PLACE) ? it.ADDR1 : "", tel: it.CNTCT_TEL || "", fee: it.USAGE_AMOUNT || "", text: String(it.ITEMCNTNTS || "").slice(0, 1500), lat: Number(it.LAT) || null, lng: Number(it.LNG) || null, raw: it }))
     // Running now first (ending soonest first), then upcoming (starting soonest first).
     .sort((a, b) => {
       const ao = a.start <= today, bo = b.start <= today;
@@ -268,8 +269,11 @@ function renderBoard(items, checkedAt) {
   const status = (e) => (e.start <= today ? `<td class="st on">● ${esc(t(fmtDate(e.end) + "까지", "Until " + fmtDate(e.end)))}</td>` : `<td class="st soon">◐ ${esc(t(fmtDate(e.start) + " 시작", "Starts " + fmtDate(e.start)))}</td>`);
   document.getElementById("board").innerHTML = `<div class="board"><div class="board-scroll"><table>
     <thead><tr><th>${esc(t("기간", "Dates"))}</th><th>${esc(t("행사", "What's on"))}</th><th>${esc(t("종류", "Type"))}</th><th>${esc(t("지역", "Where"))}</th><th>${esc(t("상태", "Status"))}</th></tr></thead>
-    <tbody>${rows.map((e) => `<tr><td class="t">${esc(e.start.slice(5).replace("-", "."))}<small>– ${esc(e.end.slice(5).replace("-", "."))}</small></td><td class="ev">${esc(e.title)}<small>${esc(e.place)}</small><span class="src">${esc(t("출처", "Source"))}: ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source)}</span></td><td><span class="tag">${esc(e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"))}</span></td><td>${esc(e.gugun)}</td>${status(e)}</tr>`).join("")}</tbody>
+    <tbody>${rows.map((e) => `<tr><td class="t">${esc(e.start.slice(5).replace("-", "."))}<small>– ${esc(e.end.slice(5).replace("-", "."))}</small></td><td class="ev"><button type="button" class="row-open" data-i="${rows.indexOf(e)}">${esc(e.title)}</button><small>${esc(e.place)}</small><span class="src">${esc(t("출처", "Source"))}: ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source)}</span></td><td><span class="tag">${esc(e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"))}</span></td><td>${esc(e.gugun)}</td>${status(e)}</tr>`).join("")}</tbody>
   </table></div></div>`;
+  const entryOf = (e) => ({ ...e, key: (e.kind === "show" ? "show" : "festival") + ":" + e.id, tag: e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"), dates: e.start + " – " + e.end });
+  document.getElementById("board").onclick = (ev) => { const b = ev.target.closest(".row-open"); if (b) openDetail(entryOf(rows[Number(b.dataset.i)]), { t, lang, app }); };
+  openFromUrl(boardEvents.map(entryOf), { t, lang, app });
   renderCourses();
   renderDistrict(currentDistrict);
 }
