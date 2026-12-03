@@ -39,7 +39,7 @@ test('v4 is the default homepage; a stale HOMEPAGE_VERSION=v3 cannot hide it; HO
   const mod=await fetch(origin+'/web/v4/v4.mjs');assert.match(mod.headers.get('content-type'),/javascript/);
   const js=await mod.text();
   assert.match(js,/\/api\/v3\/listings\?source=/);
-  assert.ok(js.includes('access_token|refresh_token')&&js.includes('?tab=TODAY&login=1" + location.hash'),'v4 forwards sign-in fragments to the app');
+  assert.ok(js.includes('access_token|refresh_token')&&js.includes('?tab=TODAY" + location.hash'),'v4 forwards sign-in fragments to the app');
   assert.ok(home.includes("v4.mjs?v="),"v4 assets are versioned so a reload picks up changes");
   assert.ok(!js.includes('/web/v3/'),'v4 links never point at the old v3 pages');
   const pg=await (await fetch(origin+'/web/v4/page.html?view=privacy&lang=ko')).text();assert.ok(pg.includes("page.mjs?v="));

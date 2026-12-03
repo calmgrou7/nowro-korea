@@ -44,3 +44,6 @@ document.getElementById("footer").innerHTML = `<div class="wrap foot-b">
   <span><a href="${page("privacy")}"><b>${esc(titles.privacy)}</b></a> · <a href="${page("terms")}">${esc(titles.terms)}</a> · <a href="${page("help")}">${esc(titles.help)}</a></span>
   <span>${esc(t("전화", "Phone"))} ${esc(CONTACT.phone)}</span>
 </div>`;
+
+// <base href> would send "#main" to /web/v4/#main; keep it on this page.
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.setAttribute("href", location.pathname + location.search + a.getAttribute("href")));

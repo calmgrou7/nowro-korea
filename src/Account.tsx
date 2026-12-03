@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import { rememberSignInStart } from "./auth-return";
 import type { Lang } from "../shared/types";
 export function Account({
   lang,
@@ -22,7 +23,10 @@ export function Account({
     [seconds, setSeconds] = useState(0),
     [busy, setBusy] = useState(false),
     [emailOpen, setEmailOpen] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(() =>
+      new URLSearchParams(location.search).has("signin_error")
+        ? ko ? "Google 로그인을 마치지 못했습니다. 다시 시도해주세요." : "Google sign-in did not complete. Please try again."
+        : "");
   useEffect(() => {
     const tick = () =>
       setSeconds(Math.max(0, Math.ceil((resendAt - Date.now()) / 1000)));
@@ -122,6 +126,7 @@ export function Account({
             onClick={() => {
               // The sign-in host comes from the server's SUPABASE_URL setting.
               if (!status?.googleAuthUrl) return;
+              rememberSignInStart(partner, lang);
               window.location.href =
                 status.googleAuthUrl +
                 "&redirect_to=" +

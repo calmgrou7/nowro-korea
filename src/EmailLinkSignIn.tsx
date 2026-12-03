@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import { parseAuthLink } from "../shared/auth-link";
+import { takeAuthReturn } from "./auth-return";
 import type { Lang } from "../shared/types";
 import { Modal } from "./Modal";
 
-// Strip sensitive fragments before rendering or any outbound app requests; keep tokens only in memory.
-let captured = parseAuthLink(location.hash);
-if (captured)
-  history.replaceState(null, "", location.pathname + location.search);
+// Email-link returns only (Google returns are finished by App). The fragment
+// was already read and cleared by ./auth-return; tokens stay in memory.
+type Link = { error: true } | { error: false; access_token: string; refresh_token: string };
+const ret = takeAuthReturn(["email", "error"]);
+let captured: Link | null = !ret ? null : ret.kind === "error" ? { error: true } : { error: false, access_token: ret.access_token, refresh_token: ret.refresh_token };
 
 export function EmailLinkSignIn({
   lang,

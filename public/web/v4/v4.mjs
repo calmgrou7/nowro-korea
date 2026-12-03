@@ -4,7 +4,7 @@ import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=2026120
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
 // before anything else runs, exactly as the v3 home did.
 if (/(?:^|[#&])(?:access_token|refresh_token|error|error_code|error_description)=/.test(location.hash)) {
-  location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY&login=1" + location.hash);
+  location.replace((location.pathname.startsWith("/en/") ? "/en/" : "/ko/") + "?tab=TODAY" + location.hash);
   throw new Error("Handing sign-in over to the app");
 }
 
@@ -56,7 +56,11 @@ function eventRange(item) {
 
 // ---------- page skeleton ----------
 const nav = [["#live", t("오늘의 행사", "Live today")], ["#districts", t("동네", "Neighborhoods")], ["#courses", t("코스", "Courses")], ["#shops", t("로컬 가게", "Local shops")], ["#partners", t("입점 안내", "For shops")]];
-document.getElementById("nav").innerHTML = nav.map(([h, l]) => `<a href="${h}">${esc(l)}</a>`).join("");
+// <base href="/web/v4/"> would send bare "#live" links to /web/v4/#live, so
+// every in-page link is qualified with this page's own address.
+const here = location.pathname + location.search;
+const local = (hash) => here + hash;
+document.getElementById("nav").innerHTML = nav.map(([h, l]) => `<a href="${local(h)}">${esc(l)}</a>`).join("");
 const langSel = document.getElementById("lang");
 langSel.value = lang;
 langSel.addEventListener("change", () => { location.href = "/" + langSel.value + "/"; });
@@ -127,7 +131,7 @@ document.getElementById("main").innerHTML = `
       <p class="eyebrow">${esc(t("루트 티켓 · 예시", "Route ticket · example"))}</p>
       <h2>${esc(t("정류장마다 시간, 우회는 짧게", "Every stop timed, every detour short"))}</h2>
       <p>${esc(t("코스를 만들면 출발 시각, 걷는 시간, 쿠폰이 있는 가게를 한 장의 티켓으로 보여드려요. 쿠폰은 매장에서 1회용 코드로 확인합니다.", "Your course becomes one route ticket with departure times, walking minutes and the shop stops that have coupons. Shops confirm coupons with a one-time code."))}</p>
-      <div class="btn-row"><a class="btn btn-lime" href="${app("tab=ROUTES")}">${esc(t("내 코스 만들기", "Build my own"))}</a><a class="btn btn-ghost" href="#faq">${esc(t("쿠폰 사용 방법", "How coupons work"))}</a></div>
+      <div class="btn-row"><a class="btn btn-lime" href="${app("tab=ROUTES")}">${esc(t("내 코스 만들기", "Build my own"))}</a><a class="btn btn-ghost" href="${local("#faq")}">${esc(t("쿠폰 사용 방법", "How coupons work"))}</a></div>
     </div>
     <div class="ticket" aria-label="${esc(t("루트 티켓 예시", "Example route ticket"))}">
       <div class="main">
@@ -206,8 +210,8 @@ document.getElementById("main").innerHTML = `
 document.getElementById("footer").innerHTML = `
 <div class="wrap foot">
   <div><img class="brand-logo" src="../assets/nowro-logo-transparent.png" width="746" height="182" alt="NOWRO Korea"><p>${esc(t("오늘 열리는 것으로 잇는 부산 여행. 코스 사이에 동네 가게를.", "Routes built from what's on today, with local shops between the stops."))}</p></div>
-  <div><h4>${esc(t("여행", "Travel"))}</h4><ul><li><a href="#live">${esc(t("오늘의 행사", "Live today"))}</a></li><li><a href="${app("tab=ROUTES")}">${esc(t("코스 만들기", "Plan a route"))}</a></li><li><a href="${app("tab=PASS")}">${esc(t("쿠폰·패스", "Coupons & pass"))}</a></li></ul></div>
-  <div><h4>${esc(t("파트너", "Partners"))}</h4><ul><li><a href="${app("tab=TODAY&login=1&account=partner")}">${esc(t("입점 신청", "Register a shop"))}</a></li><li><a href="#partners">${esc(t("쿠폰 설정 안내", "Coupon settings"))}</a></li></ul></div>
+  <div><h4>${esc(t("여행", "Travel"))}</h4><ul><li><a href="${local("#live")}">${esc(t("오늘의 행사", "Live today"))}</a></li><li><a href="${app("tab=ROUTES")}">${esc(t("코스 만들기", "Plan a route"))}</a></li><li><a href="${app("tab=PASS")}">${esc(t("쿠폰·패스", "Coupons & pass"))}</a></li></ul></div>
+  <div><h4>${esc(t("파트너", "Partners"))}</h4><ul><li><a href="${app("tab=TODAY&login=1&account=partner")}">${esc(t("입점 신청", "Register a shop"))}</a></li><li><a href="${local("#partners")}">${esc(t("쿠폰 설정 안내", "Coupon settings"))}</a></li></ul></div>
   <div><h4>${esc(t("안내", "Help"))}</h4><ul><li><a href="${policy("privacy")}"><b>${esc(t("개인정보 처리방침", "Privacy policy"))}</b></a></li><li><a href="${policy("terms")}">${esc(t("이용약관", "Terms of use"))}</a></li><li><a href="${policy("help")}">${esc(t("도움말·문의·문제 신고", "Help, contact & report a problem"))}</a></li><li><button type="button" class="linklike" id="consentOpen">${esc(t("쿠키·동의 설정", "Cookie & consent settings"))}</button></li></ul></div>
 </div>
 <div class="wrap foot-b">
@@ -360,3 +364,6 @@ document.getElementById("consentOpen").addEventListener("click", showConsent);
 let stored = null;
 try { stored = localStorage.getItem(CONSENT_KEY); } catch { stored = null; }
 if (!stored) showConsent();
+
+// Qualify any remaining in-page links (skip link, anchors written in templates).
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.setAttribute("href", local(a.getAttribute("href"))));

@@ -59,6 +59,8 @@ import { Shop, CompletionRewards, AdminRewards } from "./Rewards";
 import { Account } from "./Account";
 import { BusinessApplicationPanel, AdminBusinesses } from "./Businesses";
 import { ShopOffers } from "./ShopOffers";
+import { takeAuthReturn, takeSignInStart } from "./auth-return";
+import { afterSignInUrl } from "../shared/auth-return";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { useTabNavigation } from "./AppNavigation";
 import { Modal } from "./Modal";
@@ -148,23 +150,19 @@ export default function App() {
         )
         .catch(() => {});
   }, []);
+  // Finish a Google sign-in. ./auth-return already took the tokens out of the
+  // address bar; on success show the signed-in account, on failure the login.
   useEffect(() => {
     if (oauthHandled) return;
-    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-    const accessToken = hash.get("access_token");
-    if (!accessToken) return;
+    const ret = takeAuthReturn("oauth");
+    if (!ret || ret.kind !== "oauth") return;
     setOauthHandled(true);
-    void api("auth/oauth", {
-      accessToken,
-      refreshToken: hash.get("refresh_token") || "",
-    })
-      .then(() => {
-        history.replaceState({}, "", location.pathname + location.search);
-        location.reload();
-      })
-      .catch(() => {
-        history.replaceState({}, "", location.pathname + location.search);
-      });
+    const start = takeSignInStart();
+    const partner = start.partner;
+    const lng = start.lang || initialLanguage();
+    void api("auth/oauth", { accessToken: ret.access_token, refreshToken: ret.refresh_token })
+      .then(() => window.location.replace(afterSignInUrl(lng, partner)))
+      .catch(() => window.location.replace(afterSignInUrl(lng, partner) + "&signin_error=1"));
   }, [oauthHandled]);
   function openListing(v: Listing) {
     setListing(v);
