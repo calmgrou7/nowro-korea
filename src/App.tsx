@@ -1166,29 +1166,38 @@ export default function App() {
           }}
         >
           <img
-            src="/brand/logo.webp"
+            src="/web/assets/nowro-logo-transparent.png"
             alt="NOWRO — Your Korea. Right Now."
             width="746"
             height="182"
           />
         </button>
         {role === "traveler" && (
-          <nav className="desktop-nav" aria-label="Main navigation">
+          <nav className="desktop-nav v4-nav" aria-label="Main navigation">
+            {/* Same menu as the v4 home: public sections link there, app features stay in-app. */}
             {[
-              { id: "NOW" as Tab, ko: "홈", en: "Home" },
+              { href: "#live", ko: "오늘의 행사", en: "Live today" },
+              { href: "#districts", ko: "동네", en: "Neighborhoods" },
               { id: "MAP" as Tab, ko: "지역가이드", en: "Local guides" },
               { id: "ROUTES" as Tab, ko: "코스", en: "Routes" },
-              { id: "ABOUT" as Tab, ko: "나우로 소개", en: "About NOWRO" },
-            ].map(({ id, ko, en }) => (
-              <button
-                key={ko}
-                className={tab === id ? "active" : ""}
-                onClick={() => navigate(id)}
-                aria-current={tab === id ? "page" : undefined}
-              >
-                {visitorText(lang, ko, en)}
-              </button>
-            ))}
+              { href: "#shops", ko: "로컬 가게", en: "Local shops" },
+              { href: "#partners", ko: "입점 안내", en: "For shops" },
+            ].map(({ id, href, ko, en }) =>
+              href ? (
+                <a key={ko} href={(lang === "ko" ? "/ko/" : "/en/") + href}>
+                  {visitorText(lang, ko, en)}
+                </a>
+              ) : (
+                <button
+                  key={ko}
+                  className={tab === id ? "active" : ""}
+                  onClick={() => navigate(id!)}
+                  aria-current={tab === id ? "page" : undefined}
+                >
+                  {visitorText(lang, ko, en)}
+                </button>
+              ),
+            )}
           </nav>
         )}
         <div className="top-actions">
@@ -2553,11 +2562,11 @@ export default function App() {
         <Modal className="account-dialog signin-v2" title={visitorText(lang, '나우로 계정 · 설정', 'NOWRO account & settings')} close={closeAccount}>
           <div className="signin-split">
           <aside className="signin-art" aria-hidden="true">
-            <img src="/web/v4/images/hero.webp" alt="" />
+            <img src={accountView==='partner' ? "/web/v4/images/cafe.webp" : "/web/v4/images/hero.webp"} alt="" />
             <div className="signin-art-copy">
-              <small>{visitorText(lang, '부산 · 대한민국', 'Busan · Korea')}</small>
-              <strong>{visitorText(lang, '한 동네씩, 한국을 만나요.', 'Korea, one local stop at a time.')}</strong>
-              <span>{visitorText(lang, '부산에서 시작해 마음 가는 곳으로.', 'Start in Busan, then follow your curiosity.')}</span>
+              <small>{accountView==='partner' ? visitorText(lang, '나우로 파트너', 'NOWRO partners') : visitorText(lang, '부산 · 대한민국', 'Busan · Korea')}</small>
+              <strong>{accountView==='partner' ? visitorText(lang, '코스 사이에 우리 가게를.', 'Put your shop between the stops.') : visitorText(lang, '한 동네씩, 한국을 만나요.', 'Korea, one local stop at a time.')}</strong>
+              <span>{accountView==='partner' ? visitorText(lang, '메뉴와 쿠폰은 사장님이 직접 정합니다.', 'You set your own menu and coupons.') : visitorText(lang, '부산에서 시작해 마음 가는 곳으로.', 'Start in Busan, then follow your curiosity.')}</span>
             </div>
           </aside>
           <div className="signin-body">
