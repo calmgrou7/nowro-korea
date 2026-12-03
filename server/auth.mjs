@@ -339,6 +339,7 @@ export class AuthService {
       this.store.db
         .prepare("INSERT INTO sessions VALUES (?,?,?,?)")
         .run(sid, target, s.guest_id, Date.now() + 7 * 86400000);
+      this.store.moveSession(s.id, sid);
       this.store.db.prepare("DELETE FROM sessions WHERE id=?").run(s.id);
       this.store.db
         .prepare("INSERT INTO auth_tokens VALUES (?,?)")

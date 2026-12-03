@@ -53,3 +53,10 @@ test("Google sign-in without a refresh token is refused instead of creating a se
     assert.equal(auth.account(s).email, "g@example.com");
   } finally { store.close(); }
 });
+
+test("other requests wait while a Google sign-in is being completed", () => {
+  const api = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  const ret = readFileSync(new URL("../src/auth-return.ts", import.meta.url), "utf8");
+  assert.ok(api.includes('if (gate && path !== "auth/oauth") await gate;'));
+  assert.ok(ret.includes('if (pending?.kind === "oauth") holdRequests('));
+});

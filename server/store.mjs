@@ -55,6 +55,10 @@ export class Store {
     initializeRewards(this.db);
     initializeBusinesses(this.db);
     initializeShopOffers(this.db);
+    // A sign-in replaces the guest session. Requests that were already in
+    // flight with the old cookie follow the move for a short while instead of
+    // being given a fresh guest cookie that would overwrite the signed-in one.
+    this.db.exec("CREATE TABLE IF NOT EXISTS session_moves(old TEXT PRIMARY KEY,new TEXT NOT NULL,until INTEGER NOT NULL)");
     // Append-only consent history: every grant and withdrawal is kept with its
     // policy version. The consent table only holds the current state.
     this.db.exec("CREATE TABLE IF NOT EXISTS consent_log(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('analytics','location')),granted INTEGER NOT NULL,version TEXT NOT NULL,created TEXT NOT NULL)");
@@ -122,6 +126,19 @@ export class Store {
         )
         .get(id, Date.now());
     if (s) return s;
+    if (id) {
+      const moved = this.db
+        .prepare("SELECT new FROM session_moves WHERE old=? AND until>?")
+        .get(id, Date.now());
+      const next =
+        moved &&
+        this.db
+          .prepare(
+            "SELECT s.*,u.role,u.place_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.expires>?",
+          )
+          .get(moved.new, Date.now());
+      if (next) return next;
+    }
     const user = randomUUID(),
       sid = randomBytes(32).toString("hex");
     this.db
@@ -131,6 +148,13 @@ export class Store {
       .prepare("INSERT INTO sessions VALUES (?,?,?,?)")
       .run(sid, user, user, Date.now() + 7 * 86400000);
     return this.session(sid);
+  }
+  moveSession(oldId, newId, ms = 120000) {
+    const now = Date.now();
+    this.db.prepare("DELETE FROM session_moves WHERE until<=?").run(now);
+    this.db
+      .prepare("INSERT OR REPLACE INTO session_moves VALUES (?,?,?)")
+      .run(oldId, newId, now + ms);
   }
   setPreviewRole(s, role) {
     if (!["traveler", "partner", "admin"].includes(role))

@@ -227,6 +227,7 @@ export function createApp(store, options = {}) {
         case "POST /api/auth/oauth": {
           s = await auth.oauth(s, body);
           setCookie(s);
+          console.info("auth_ok", "oauth", s.role);
           out = { authenticated: true };
           break;
         }
@@ -541,6 +542,8 @@ export function createApp(store, options = {}) {
       const known = e instanceof ServiceError || e instanceof ListingError;
       const validation = e.message === "INVALID_CONDITIONS";
       if (!known && !validation) console.error("request_failed", e.message);
+      // Sign-in diagnostics for the Render log: route and error code only, never tokens or emails.
+      if (url.pathname.startsWith("/api/auth/")) console.warn("auth_failed", url.pathname, e.message);
       send(known ? e.status : validation ? 400 : 500, {
         error: known || validation ? e.message : "SERVER_ERROR",
       });

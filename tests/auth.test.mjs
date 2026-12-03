@@ -478,3 +478,28 @@ test("admin role comes only from MASTER_ADMIN_EMAILS and is revoked when an acco
   assert.equal(checked.role, "traveler");
   assert.ok(f.store.db.prepare("SELECT 1 FROM audit WHERE event='admin_role_revoked' AND actor=?").get(boss.user_id));
 });
+
+test("requests still in flight with the pre-sign-in cookie follow the new session instead of resetting it to a guest", async () => {
+  const f = fixture();
+  const server = createApp(f.store, { auth: f.auth });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const origin = "http://127.0.0.1:" + server.address().port;
+  try {
+    const guest = f.store.session();
+    const member = await f.auth.verify(guest, { email: "race@example.com", code: "123456" });
+    assert.notEqual(member.id, guest.id);
+    // A parallel request that left the browser before sign-in finished still carries the guest cookie.
+    const late = await fetch(origin + "/api/status", { headers: { cookie: "nowro=" + guest.id } });
+    const body = await late.json();
+    assert.equal(body.session.authenticated, true, "late request sees the signed-in account");
+    const set = late.headers.get("set-cookie") || "";
+    assert.ok(set.includes("nowro=" + member.id), "cookie is moved to the signed-in session, not a new guest");
+    // The move is short-lived and does not apply after logout.
+    f.store.db.prepare("UPDATE session_moves SET until=0").run();
+    const expired = await (await fetch(origin + "/api/status", { headers: { cookie: "nowro=" + guest.id } })).json();
+    assert.equal(expired.session.authenticated, false);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
+  }
+});

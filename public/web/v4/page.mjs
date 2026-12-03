@@ -1,4 +1,4 @@
-import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203b";
+import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203c";
 
 // Privacy policy, terms and help in the v4 look. Links: page.html?view=privacy|terms|help&lang=ko|en
 const params = new URLSearchParams(location.search);

@@ -1,4 +1,4 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203b";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203c";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over

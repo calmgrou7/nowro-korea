@@ -59,7 +59,7 @@ import { Shop, CompletionRewards, AdminRewards } from "./Rewards";
 import { Account } from "./Account";
 import { BusinessApplicationPanel, AdminBusinesses } from "./Businesses";
 import { ShopOffers } from "./ShopOffers";
-import { takeAuthReturn, takeSignInStart } from "./auth-return";
+import { takeAuthReturn, takeSignInStart, releaseRequests } from "./auth-return";
 import { afterSignInUrl } from "../shared/auth-return";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
 import { useTabNavigation } from "./AppNavigation";
@@ -162,7 +162,10 @@ export default function App() {
     const lng = start.lang || initialLanguage();
     void api("auth/oauth", { accessToken: ret.access_token, refreshToken: ret.refresh_token })
       .then(() => window.location.replace(afterSignInUrl(lng, partner)))
-      .catch(() => window.location.replace(afterSignInUrl(lng, partner) + "&signin_error=1"));
+      .catch(() => {
+        releaseRequests();
+        window.location.replace(afterSignInUrl(lng, partner) + "&signin_error=1");
+      });
   }, [oauthHandled]);
   function openListing(v: Listing) {
     setListing(v);
