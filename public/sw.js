@@ -1,4 +1,4 @@
-const CACHE = "nowro-shell-v13";
+const CACHE = "nowro-shell-v14";
 // v13: take over at once so returning visitors stop using an older worker,
 // and never pre-cache the home page (it is v4 now and always loaded fresh).
 self.addEventListener("install", (e) =>
@@ -29,7 +29,18 @@ self.addEventListener("activate", (e) =>
             .map((k) => caches.delete(k)),
         ),
       )
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      // v14: pages opened under an older worker may still show the retired
+      // in-app home. Reload them once so they get the v4 home, but never a
+      // page in the middle of signing in.
+      .then(() => self.clients.matchAll ? self.clients.matchAll({ type: "window" }) : [])
+      .then((list) =>
+        Promise.all(
+          list
+            .filter((c) => c.url && !/[?&](login|signin_error)=|#/.test(c.url) && c.navigate)
+            .map((c) => c.navigate(c.url).catch(() => {})),
+        ),
+      ),
   ),
 );
 self.addEventListener("fetch", (e) => {

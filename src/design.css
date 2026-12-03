@@ -168,3 +168,9 @@ h1,h2,h3,.brand,button,input,select,textarea,.image-note{font-family:inherit}h1,
 .partner-coupon{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--lime-soft);border-radius:10px;padding:8px 12px;font-size:13px}
 .partner-coupon .secondary{min-height:36px;padding:6px 12px}
 .my-codes code{font-size:15px;font-weight:700;letter-spacing:.05em;background:var(--surface);padding:2px 6px;border-radius:6px}
+/* Mobile width safety for the app */
+html,body{overflow-x:clip;max-width:100%}
+.modal{max-width:calc(100vw - 16px)}
+.signin-split,.signin-body,.account-panel,.account-sections{min-width:0}
+.topbar{max-width:100%;min-width:0}
+.topbar>*{min-width:0}

@@ -589,14 +589,15 @@ export default function App() {
   function goPublicHome() {
     window.location.assign(lang === "ko" ? "/ko/" : "/en/");
   }
-  // When the app lands on a bare home address (/ko/, /en/ with no app query),
-  // for example through Back, load the v4 home the server serves there.
+  // The old in-app home (tab NOW) is retired: travellers who end up there
+  // (bare /ko/, ?tab=TODAY, old links, Back) are sent to the v4 home, except
+  // while a dialog is open or a shared listing/board link is being shown.
   useEffect(() => {
-    if (!import.meta.env.PROD || tab !== "NOW" || role !== "traveler") return;
-    const keys = [...new URLSearchParams(location.search).keys()];
-    if (keys.every((k) => k === "lang" || k.startsWith("utm_") || k === "gclid" || k === "fbclid"))
-      window.location.replace(lang === "ko" ? "/ko/" : "/en/");
-  }, [tab, role]);
+    if (!import.meta.env.PROD || tab !== "NOW" || role !== "traveler" || settings || locationAsk) return;
+    const q = new URLSearchParams(location.search);
+    if (["listing", "board", "post", "place", "login", "signin_error"].some((k) => q.has(k))) return;
+    window.location.replace(lang === "ko" ? "/ko/" : "/en/");
+  }, [tab, role, settings, locationAsk]);
   // Entry links from the course page and the home planner.
   const entryHandled = useRef(false);
   useEffect(() => {

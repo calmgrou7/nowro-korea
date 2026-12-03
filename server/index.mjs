@@ -120,7 +120,9 @@ export function createApp(store, options = {}) {
         };
         res.writeHead(200, {
           "Content-Type": types[extname(file)] || "application/octet-stream",
-          "Cache-Control": file.endsWith("index.html")
+          // The service worker and manifest must be re-checked on every visit so
+          // phones pick up a new worker (and the v4 home) without clearing data.
+          "Cache-Control": file.endsWith("index.html") || /[\\/](sw\.js|manifest\.webmanifest|offline\.html)$/.test(file)
             ? "no-cache"
             : "public,max-age=3600",
         });

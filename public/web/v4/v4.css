@@ -318,3 +318,25 @@ h1,h2,h3,.lede,p{word-break:keep-all;overflow-wrap:anywhere}
   .nav{display:flex;order:3;width:100%;margin-left:0;overflow-x:auto;gap:18px;padding-bottom:4px;scrollbar-width:none}
   .nav a{white-space:nowrap;font-size:.88rem}
 }
+/* ---- Mobile width safety (no sideways scrolling) ---- */
+html,body{overflow-x:clip;max-width:100%}
+.wrap>*,.section-page>*,.policy-page>*,.d-body>*,.district>*,.partner>*,.ticket-sec>*{min-width:0}
+.tabs,.chips,.nav{max-width:100%;min-width:0}
+.tabs{overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.tabs .tab{scroll-snap-align:start}
+#dType.chips,#fKind.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+#dType .chip,#fKind .chip{flex:none}
+img,video,canvas,svg{max-width:100%}
+h1,h2,h3,p,li,td,th,.card-b,.meta{overflow-wrap:anywhere}
+.board-scroll{max-width:100%}
+@media (max-width:480px){
+  .top .wrap{gap:10px}
+  .top-r{gap:8px;margin-left:auto}
+  .lang{padding:6px 6px;font-size:.78rem}
+  .signin{font-size:.82rem}
+  .brand-logo{height:24px}
+  .filters label{width:100%;justify-content:space-between}
+  .filters select{flex:1;min-width:0}
+  .grid-cards{grid-template-columns:1fr}
+  .foot-b{flex-direction:column}
+}
