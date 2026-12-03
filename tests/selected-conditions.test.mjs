@@ -58,3 +58,14 @@ test("Flow A puts an event happening today ahead of an equal permanent sight", a
   assert.ok(routes.length > 0);
   assert.ok(routes.some((r) => r.stops.some((s) => s.placeId === "fest")), "today's festival is among the candidates even though nine sights are closer");
 });
+
+test("Flow B compares every order from the same start", async () => {
+  const { recommend, estimate } = await import("../shared/engine.ts");
+  const { places } = await import("../shared/catalog.ts");
+  const near = { ...places[0], id: "near", point: { lat: 35.15, lng: 129.07 }, published: true, planningEstimate: true, category: "culture", availableFrom: undefined, availableUntil: undefined };
+  const far = { ...near, id: "far", point: { lat: 35.4, lng: 129.5 } };
+  const c = { mode: "selected", areaId: near.areaId, origin: { lat: 35.15, lng: 129.06 }, originSource: "gps", requiredPlaceIds: ["far", "near"], minutes: 240, budget: 0, interests: [], transport: "car", companion: "solo", startAt: "2026-11-19T10:00:00+09:00", returnPoint: null, deadline: null, children: false, accessible: false, diet: "", tripStart: "", tripEnd: "", allowPlanningEstimates: true };
+  const [r] = recommend(c, [near, far]);
+  assert.equal(r.stops[0].placeId, "near", "a distant first stop no longer gets free travel");
+  assert.equal(r.stops[0].travel, estimate(c.origin, near.point, "car"));
+});

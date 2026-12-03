@@ -114,7 +114,7 @@ export function saveShopCoupon(store, s, body) {
       if (!row || row.place_id !== placeId) fail("NOT_FOUND", 404);
       const issued = store.db.prepare("SELECT count(*) n FROM shop_vouchers WHERE coupon_id=?").get(row.id).n;
       if (data.quantity < issued) fail("COUPON_QUANTITY_BELOW_ISSUED");
-      store.db.prepare("UPDATE shop_coupons SET data=?,updated=? WHERE id=?").run(JSON.stringify(data), now, row.id);
+      store.db.prepare("UPDATE shop_coupons SET data=?,updated=? WHERE id=?").run(JSON.stringify({ ...data, adminHold: !!JSON.parse(row.data).adminHold }), now, row.id);
     } else {
       if (store.db.prepare("SELECT count(*) n FROM shop_coupons WHERE place_id=?").get(placeId).n >= 30) fail("COUPON_LIMIT");
       store.db.prepare("INSERT INTO shop_coupons VALUES (?,?,?,?,?,?)").run("shop-" + randomUUID(), placeId, JSON.stringify(data), "active", now, now);
@@ -129,6 +129,8 @@ export function setShopCouponStatus(store, s, body) {
   const row = store.db.prepare("SELECT * FROM shop_coupons WHERE id=?").get(body?.id);
   if (!row || row.place_id !== placeId) fail("NOT_FOUND", 404);
   if (!["active", "paused"].includes(body.status)) fail("INVALID_COUPON");
+  // A coupon an admin put on hold can only be released by an admin.
+  if (body.status === "active" && JSON.parse(row.data).adminHold) fail("COUPON_ADMIN_HOLD", 403);
   store.db.prepare("UPDATE shop_coupons SET status=?,updated=? WHERE id=?").run(body.status, new Date().toISOString(), row.id);
   store.audit(s.user_id, "shop_coupon_status", { id: row.id, status: body.status });
   return shopOffers(store, s);
@@ -177,6 +179,8 @@ export function publicShopOffers(store, placeId) {
 
 export function issueShopCoupon(store, s, couponId, { now = Date.now() } = {}) {
   store.traveler(s);
+  // Coupons belong to an account so per-person limits cannot be reset with a new guest session.
+  if (!store.db.prepare("SELECT 1 FROM auth_accounts WHERE user_id=?").get(s.user_id)) fail("SIGN_IN_REQUIRED", 401);
   return store.tx(() => {
     const row = store.db.prepare("SELECT * FROM shop_coupons WHERE id=?").get(couponId);
     if (!row) fail("NOT_FOUND", 404);
@@ -240,10 +244,11 @@ export function adminShopCoupons(store, s) {
 }
 export function adminSetShopCouponStatus(store, s, body) {
   if (s.role !== "admin") fail("FORBIDDEN", 403);
-  const row = store.db.prepare("SELECT id FROM shop_coupons WHERE id=?").get(body?.id);
+  const row = store.db.prepare("SELECT id,data FROM shop_coupons WHERE id=?").get(body?.id);
   if (!row) fail("NOT_FOUND", 404);
   if (!["active", "paused"].includes(body.status)) fail("INVALID_COUPON");
-  store.db.prepare("UPDATE shop_coupons SET status=?,updated=? WHERE id=?").run(body.status, new Date().toISOString(), row.id);
+  const data = { ...JSON.parse(row.data), adminHold: body.status === "paused" };
+  store.db.prepare("UPDATE shop_coupons SET status=?,data=?,updated=? WHERE id=?").run(body.status, JSON.stringify(data), new Date().toISOString(), row.id);
   store.audit(s.user_id, "admin_shop_coupon_status", { id: row.id, status: body.status });
   return adminShopCoupons(store, s);
 }

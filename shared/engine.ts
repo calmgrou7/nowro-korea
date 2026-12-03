@@ -109,9 +109,10 @@ export function calculate(
   )
     return null;
   if(c.mode==='selected'){
+    // recommend() decides once per request whether the device start is used, so
+    // every order is compared from the same start.
     const first=catalog.find(p=>p.id===ids[0])?.point;
-    const keep=c.originSource==='gps'&&first&&distance(c.origin,first)<20;
-    c={...c,origin:keep?c.origin:first||c.origin,returnPoint:null,deadline:null};
+    c={...c,origin:c.originSource==='gps'?c.origin:first||c.origin,returnPoint:null,deadline:null};
   }
   const start = new Date(c.startAt),
     limit = Math.min(
@@ -217,6 +218,8 @@ export function recommend(c: Conditions, catalog: Place[]): Route[] {
   if(c.mode==='selected'){
     const ids=[...new Set(c.requiredPlaceIds||[])];
     if(!ids.length||ids.length>4)return [];
+    const near=c.originSource==='gps'&&ids.some(id=>{const p=catalog.find(x=>x.id===id);return p&&distance(c.origin,p.point)<20;});
+    if(!near&&c.originSource==='gps')c={...c,originSource:'place'};
     const routes:Route[]=[];
     function order(prefix:string[],remaining:string[]){
       if(!remaining.length){const r=calculate(prefix,c,catalog);if(r)routes.push(r);return;}
@@ -244,10 +247,10 @@ export function recommend(c: Conditions, catalog: Place[]): Route[] {
     .sort(
       (a, b) =>
         Number(b.id === c.requiredPlaceId || c.requiredPlaceIds?.includes(b.id)) - Number(a.id === c.requiredPlaceId || c.requiredPlaceIds?.includes(a.id)) ||
-        // Flow A: something happening today beats a permanent sight at equal standing.
-        Number(liveOn(b, firstDate)) - Number(liveOn(a, firstDate)) ||
         Number(visitHoursStatus(a)==='unknown') - Number(visitHoursStatus(b)==='unknown') ||
         Number(placePricing(a).unknown) - Number(placePricing(b).unknown) ||
+        // Flow A: among equally reliable places, something on today comes first.
+        Number(liveOn(b, firstDate)) - Number(liveOn(a, firstDate)) ||
         Number(c.interests.includes(b.category)) -
           Number(c.interests.includes(a.category)) ||
         distance(c.origin, a.point) - distance(c.origin, b.point),

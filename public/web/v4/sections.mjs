@@ -106,14 +106,16 @@ async function renderDistricts(ctx) {
   let current = districts.find((d) => d.id === start) || districts.find((d) => d.id === "haeundae") || districts[0];
   el.innerHTML = `<div class="tabs" role="tablist" id="dTabs">${districts.map((d) => `<button type="button" class="tab" role="tab" data-id="${d.id}">${esc(en ? d.en : d.ko)}</button>`).join("")}</div>
     <div class="filters"><div class="chips" id="dType"></div></div><p class="result-line" id="dCount" aria-live="polite"></p><div class="grid-cards" id="dList"></div><p class="checked" id="dChecked"></p>`;
-  let typeFilter = "all";
+  let typeFilter = "all", seq = 0;
   const load = async () => {
+    const mine = ++seq;
     el.querySelectorAll("#dTabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === current.id)));
     history.replaceState(null, "", location.pathname + "?d=" + current.id);
     el.querySelector("#dCount").textContent = t("불러오는 중…", "Loading…");
     el.querySelector("#dList").innerHTML = "";
     let data;
     try { data = await getJson(`/api/v4/places?lang=${lang}&district=${current.id}`); } catch { data = null; }
+    if (mine !== seq) return; // a newer district was chosen meanwhile
     if (!data) { el.querySelector("#dCount").textContent = t("장소를 잠시 불러올 수 없어요. 잠시 후 다시 시도해 주세요.", "Places are unavailable right now. Please try again shortly."); return; }
     const items = data.items.filter((p) => !["32", "80"].includes(String(p.contenttypeid)));
     const types = [...new Set(items.map((p) => (TYPE[p.contenttypeid] || [])[2]).filter(Boolean))];
@@ -123,12 +125,14 @@ async function renderDistricts(ctx) {
     const draw = () => {
       const rows = items.filter((p) => typeFilter === "all" || (TYPE[p.contenttypeid] || [])[2] === typeFilter);
       el.querySelector("#dCount").textContent = t(`${en ? current.en : current.ko} · 장소 ${rows.length}곳`, `${current.en} · ${rows.length} places`);
-      el.querySelector("#dList").innerHTML = rows.length ? rows.slice(0, 200).map((p) => {
+      el.querySelector("#dList").innerHTML = rows.length ? rows.slice(0, shown).map((p) => {
         const lat = Number(p.mapy), lng = Number(p.mapx), m = mapLinks(p.title, lat, lng), img = safeUrl(p.firstimage || p.firstimage2);
         return `<article class="card">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc((TYPE[p.contenttypeid] || ["", ""])[en ? 1 : 0])}</span><h3>${esc(p.title)}</h3><p class="meta">${esc(p.addr1 || "")}</p>
           <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a></p></div></article>`;
-      }).join("") : `<div class="empty">${esc(t("이 조건의 장소가 아직 없어요.", "No places for this filter yet."))}</div>`;
+      }).join("") + (rows.length > shown ? `<button type="button" class="btn btn-ghost" id="dMore">${esc(t(`더 보기 (${rows.length - shown}곳 더)`, `Show more (${rows.length - shown} more)`))}</button>` : "") : `<div class="empty">${esc(t("이 조건의 장소가 아직 없어요.", "No places for this filter yet."))}</div>`;
+      el.querySelector("#dMore")?.addEventListener("click", () => { shown += 120; draw(); });
     };
+    let shown = 120;
     el.querySelector("#dType").onclick = (ev) => { const b = ev.target.closest(".chip"); if (!b) return; typeFilter = b.dataset.k; el.querySelectorAll("#dType .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b))); draw(); };
     draw();
   };

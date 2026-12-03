@@ -143,6 +143,7 @@ export default function App() {
   }, []);
   const [oauthHandled, setOauthHandled] = useState(false);
   const [locationAsk, setLocationAsk] = useState(false);
+  const [consentReady, setConsentReady] = useState(false);
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("listing");
     if (id)
@@ -310,6 +311,7 @@ export default function App() {
     );
     setWallet(nextWallet);
     setOperator(records);
+    setConsentReady(true);
     setConsent({
       analytics: !!nextConsent.analytics && nextConsent.version === 'analytics-2026-11-08',
       location: !!nextConsent.location,
@@ -493,8 +495,8 @@ export default function App() {
     selectedRequest.current=conditions;setC(conditions);setRouteSettingsOpen(false);setTab('ROUTES');return true;
   }
 
-  function gps() {
-    if (!consent.location) {
+  function gps(consented: boolean = consent.location) {
+    if (!consented) {
       setLocationAsk(true);
       return;
     }
@@ -598,7 +600,7 @@ export default function App() {
   // Entry links from the course page and the home planner.
   const entryHandled = useRef(false);
   useEffect(() => {
-    if (entryHandled.current || !catalog) return;
+    if (entryHandled.current || !catalog || !consentReady) return;
     entryHandled.current = true;
     const q = new URLSearchParams(location.search);
     const area = q.get("area");
@@ -610,7 +612,7 @@ export default function App() {
       });
     if (q.get("start") === "near") { setTab("ROUTES"); gps(); }
     if (q.get("mode") === "selected") openRouteLibrary();
-  }, [catalog]);
+  }, [catalog, consentReady]);
   // Closing the sign-in dialog on the old in-app home returns to the public home.
   function closeAccount() {
     setSettings(false);
@@ -830,7 +832,7 @@ export default function App() {
               type="button"
               className="text-btn"
               disabled={busy}
-              onClick={gps}
+              onClick={() => gps()}
             >
               <LocateFixed size={14} />
               {T("gps")}
@@ -2588,7 +2590,7 @@ export default function App() {
               await api("consent", next);
               setConsent(next);
               setLocationAsk(false);
-              setTimeout(gps, 0);
+              gps(true);
             })}>{visitorText(lang, "동의하고 내 위치 사용", "Agree and use my location")}</button>
             <button className="secondary" onClick={() => setLocationAsk(false)}>{visitorText(lang, "동네 직접 고르기", "Pick a neighborhood instead")}</button>
           </div>

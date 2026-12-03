@@ -37,7 +37,7 @@ export function PartnerStops({ lang, areaIds }: { lang: string; areaIds: string[
       setNote(L("쿠폰을 받았어요. 매장에서 아래 코드를 보여주세요.", "Coupon collected. Show the code below at the counter."));
     } catch (e: any) {
       const m = e.message;
-      setNote(m === "ALREADY_ISSUED" ? L("이미 받은 쿠폰이에요.", "You already have this coupon.") : m === "SOLD_OUT" ? L("쿠폰이 모두 소진됐어요.", "This coupon has run out.") : m === "EXPIRED" ? L("사용 기간이 아니에요.", "This coupon is not valid today.") : L("쿠폰을 받지 못했어요. 잠시 후 다시 시도해주세요.", "Could not collect the coupon. Please try again."));
+      setNote(m === "SIGN_IN_REQUIRED" ? L("쿠폰은 로그인 후 받을 수 있어요. 상단 사람 아이콘에서 로그인해주세요.", "Sign in to collect coupons (person icon at the top).") : m === "ALREADY_ISSUED" ? L("이미 받은 쿠폰이에요.", "You already have this coupon.") : m === "SOLD_OUT" ? L("쿠폰이 모두 소진됐어요.", "This coupon has run out.") : m === "EXPIRED" ? L("사용 기간이 아니에요.", "This coupon is not valid today.") : L("쿠폰을 받지 못했어요. 잠시 후 다시 시도해주세요.", "Could not collect the coupon. Please try again."));
     }
   };
   return (

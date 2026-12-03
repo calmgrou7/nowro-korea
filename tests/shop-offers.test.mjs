@@ -75,7 +75,7 @@ test("coupon rules are enforced at issue and at the counter", () => {
   try {
     const { owner, admin, app } = approvedShop(store);
     const id = saveShopCoupon(store, owner, { data: coupon() }).coupons[0].id;
-    const t1 = store.session(), t2 = store.session(), t3 = store.session();
+    const t1 = member(store, "t1@example.com"), t2 = member(store, "t2@example.com"), t3 = member(store, "t3@example.com");
     const v1 = issueShopCoupon(store, t1, id, { now: at() }).id;
     assert.throws(() => issueShopCoupon(store, t1, id, { now: at() }), /ALREADY_ISSUED/);
     issueShopCoupon(store, t2, id, { now: at() });
@@ -107,7 +107,8 @@ test("travellers see their own coupon codes; admins can review and pause any sho
   try {
     const { owner, admin } = approvedShop(store);
     const id = saveShopCoupon(store, owner, { data: coupon() }).coupons[0].id;
-    const traveller = store.session();
+    assert.throws(() => issueShopCoupon(store, store.session(), id, { now: at() }), /SIGN_IN_REQUIRED/);
+    const traveller = member(store, "trav@example.com");
     const v = issueShopCoupon(store, traveller, id, { now: at() }).id;
     const mine = myShopVouchers(store, traveller);
     assert.equal(mine.length, 1);
@@ -118,7 +119,10 @@ test("travellers see their own coupon codes; admins can review and pause any sho
     const rows = adminShopCoupons(store, admin);
     assert.equal(rows[0].shop, "Millak Bridge Cafe");
     adminSetShopCouponStatus(store, admin, { id, status: "paused" });
-    assert.throws(() => issueShopCoupon(store, store.session(), id, { now: at() }), /COUPON_PAUSED/);
+    assert.throws(() => issueShopCoupon(store, member(store, "late@example.com"), id, { now: at() }), /COUPON_PAUSED/);
+    assert.throws(() => setShopCouponStatus(store, owner, { id, status: "active" }), /COUPON_ADMIN_HOLD/);
+    adminSetShopCouponStatus(store, admin, { id, status: "active" });
+    assert.equal(setShopCouponStatus(store, owner, { id, status: "paused" }).coupons[0].status, "paused");
   } finally {
     store.close();
   }

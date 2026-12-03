@@ -103,6 +103,8 @@ export const BUSAN_DISTRICTS = [
   { id: 'gijang', ldong: '710', sigungu: '3', ko: '기장군', en: 'Gijang-gun' },
 ];
 const districtCache = new Map();
+const districtPending = new Map();
+const districtFailedAt = new Map();
 export async function fetchDistrictPlaces(lang, districtId, { fetchImpl = fetch, env = process.env } = {}) {
   const d = BUSAN_DISTRICTS.find((x) => x.id === districtId);
   if (!d) return { status: 'invalid_district', items: [] };
@@ -113,6 +115,14 @@ export async function fetchDistrictPlaces(lang, districtId, { fetchImpl = fetch,
   const key = type + ':' + d.id;
   const hit = districtCache.get(key);
   if (hit && Date.now() - hit.at < 3600000) return hit.value;
+  // One provider request per district at a time, and a short back-off after a failure.
+  if (districtPending.has(key)) return districtPending.get(key);
+  if (!hit && Date.now() - (districtFailedAt.get(key) || 0) < 60000) return { status: 'temporarily_unavailable', items: [], district: d.id };
+  const work = loadDistrict(d, type, source, serviceKey, fetchImpl, key, hit).finally(() => districtPending.delete(key));
+  districtPending.set(key, work);
+  return work;
+}
+async function loadDistrict(d, type, source, serviceKey, fetchImpl, key, hit) {
   const run = async (filters) => {
     let items = [], total = 0;
     for (let pageNo = 1; pageNo <= 5; pageNo++) {
@@ -136,6 +146,7 @@ export async function fetchDistrictPlaces(lang, districtId, { fetchImpl = fetch,
     result = await run({ lDongRegnCd: '26', lDongSignguCd: d.ldong });
     if (!result.items.length) result = await run({ areaCode: '6', sigunguCode: d.sigungu });
   } catch (error) {
+    districtFailedAt.set(key, Date.now());
     if (hit) return { ...hit.value, stale: true };
     return { status: 'temporarily_unavailable', items: [], district: d.id };
   }

@@ -1,5 +1,5 @@
-import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203e";
-import { SECTIONS } from "./sections.mjs?v=20261203e";
+import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203f";
+import { SECTIONS } from "./sections.mjs?v=20261203f";
 
 // One page shell for the menu pages (/ko|en/events, districts, courses, shops,
 // partners) and the policy pages (page.html?view=privacy|terms|help&lang=).
@@ -46,7 +46,7 @@ plan.textContent = t("코스 만들기", "Plan a route");
 const main = document.getElementById("main");
 if (isSection) {
   main.innerHTML = `<section class="sec"><div class="wrap section-page"><p class="eyebrow">NOWRO · ${esc(t("부산", "Busan"))}</p><h2>${esc(titles[view])}</h2><p class="lede-dark">${esc(intros[view])}</p><div id="sectionBody"></div></div></section>`;
-  SECTIONS[view]({ t, en, lang, app, el: document.getElementById("sectionBody") }).catch?.(() => {
+  Promise.resolve().then(() => SECTIONS[view]({ t, en, lang, app, el: document.getElementById("sectionBody") })).catch(() => {
     document.getElementById("sectionBody").innerHTML = `<div class="empty">${esc(t("정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", "This page could not load. Please try again shortly."))}</div>`;
   });
 } else {
