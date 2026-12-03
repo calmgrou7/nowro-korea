@@ -46,10 +46,10 @@ test("events from every source are normalised and filtered by kind, district and
   ]);
   assert.deepEqual(list.map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light", "No dates", "Old"]);
   const today = "2026-12-03";
-  assert.deepEqual(filterEvents(list, { when: "today" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Light", "No dates"]);
-  assert.deepEqual(filterEvents(list, { when: "month" }, today).map((e) => e.title).sort(), ["Aquarium", "Art", "Concert", "Light", "No dates"]);
+  assert.deepEqual(filterEvents(list, { when: "today" }, today).map((e) => e.title).sort(), ["Art", "Light"]);
+  assert.deepEqual(filterEvents(list, { when: "month" }, today).map((e) => e.title).sort(), ["Art", "Concert", "Light"]);
   assert.deepEqual(filterEvents(list, { kind: "show", when: "upcoming" }, today).map((e) => e.title), ["Concert"]);
-  assert.deepEqual(filterEvents(list, { gugun: "해운대구", when: "upcoming" }, today).map((e) => e.title).sort(), ["Aquarium", "Light"]);
+  assert.deepEqual(filterEvents(list, { gugun: "해운대구", when: "upcoming" }, today).map((e) => e.title).sort(), ["Light"]);
   const m = mapLinks("광안리 해변", 35.15, 129.12);
   assert.ok(m.kakao.startsWith("https://map.kakao.com/link/map/") && m.naver.startsWith("https://map.naver.com/"));
 });
@@ -87,4 +87,22 @@ test("every card opens an in-site detail with a shareable address", async () => 
   assert.ok(det.includes("/api/performance-detail?id=") && det.includes("/api/v4/detail?lang="));
   assert.ok(det.includes('sessionStorage.setItem("nowro-pick"'));
   assert.ok(!/style="/.test(det), "no inline styles (CSP)");
+});
+
+test("missing dates stay separate and expired experiences never appear as current", () => {
+ const list=normalizeEvents([["experience",[
+ {MAIN_TITLE:"Expired",eventStart:"2026-01-01",eventEnd:"2026-01-02"},
+ {MAIN_TITLE:"Unknown"},
+ {MAIN_TITLE:"Invalid",eventStart:"2026-02-30",eventEnd:"2026-12-31"},
+ {MAIN_TITLE:"Reversed",eventStart:"2026-12-31",eventEnd:"2026-01-01"},
+ {MAIN_TITLE:"Today",eventStart:"2026-12-03",eventEnd:"2026-12-03"}
+ ],"",""]]);
+ assert.deepEqual(filterEvents(list,{when:"today"},"2026-12-03").map(x=>x.title),["Today"]);
+ assert.deepEqual(filterEvents(list,{when:"unconfirmed"},"2026-12-03").map(x=>x.title).sort(),["Invalid","Reversed","Unknown"]);
+});
+test("missing and invalid coordinates use name search instead of a false map pin",()=>{
+ for(const [lat,lng] of [[0,0],[null,null],[NaN,129],[35,0],[90,129]]){
+  const m=mapLinks("Place",lat,lng);assert.equal(m.kakao,"https://map.kakao.com/?q=Place");assert.equal(m.kakaoTo,"");
+ }
+ assert.match(mapLinks("Place",35.15,129.12).kakaoTo,/link\/to\/Place,35.15,129.12$/);
 });

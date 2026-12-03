@@ -4,15 +4,7 @@
 // (TourAPI detail, KOPIS detail); keys stay server-side.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? String(u).replace(/^http:/, "https:") : "");
-const mapLinks = (title, lat, lng) => {
-  const q = encodeURIComponent(title);
-  const located = Number.isFinite(lat) && Number.isFinite(lng) && lat > 33 && lat < 39;
-  return {
-    naver: `https://map.naver.com/p/search/${q}`,
-    kakao: located ? `https://map.kakao.com/link/map/${q},${lat},${lng}` : `https://map.kakao.com/?q=${q}`,
-    kakaoTo: located ? `https://map.kakao.com/link/to/${q},${lat},${lng}` : "",
-  };
-};
+import {mapLinks} from "./location.mjs?v=20261203j";
 const INFO_LABELS = {
   usetime: ["이용 시간", "Hours"], usetimeculture: ["이용 시간", "Hours"], usetimeleports: ["이용 시간", "Hours"], opentime: ["영업 시간", "Opening hours"], opentimefood: ["영업 시간", "Opening hours"],
   restdate: ["쉬는 날", "Closed"], restdateculture: ["쉬는 날", "Closed"], restdateleports: ["쉬는 날", "Closed"], restdatefood: ["쉬는 날", "Closed"], restdateshopping: ["쉬는 날", "Closed"],

@@ -1,5 +1,5 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203i";
-import { openDetail, openFromUrl } from "./detail.mjs?v=20261203i";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203j";
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203j";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over
@@ -57,11 +57,7 @@ async function listings(source) {
   if (!r.ok || j.status !== "ok") throw new Error(j.status || "unavailable");
   return j;
 }
-function eventRange(item) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(item.eventStart || "") && /^\d{4}-\d{2}-\d{2}$/.test(item.eventEnd || "")) return [item.eventStart, item.eventEnd];
-  const m = String(item.USAGE_DAY_WEEK_AND_TIME || "").match(/(\d{4}-\d{2}-\d{2})\s*[–~-]\s*(\d{4}-\d{2}-\d{2})/);
-  return m ? [m[1], m[2]] : null;
-}
+import {eventRange} from "./dates.mjs?v=20261203j";
 
 // ---------- page skeleton ----------
 const sectionUrl = (s) => "/" + lang + "/" + s;

@@ -1,5 +1,5 @@
-import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203i";
-import { SECTIONS } from "./sections.mjs?v=20261203i";
+import { policyHtml, businessLine, CONTACT } from "../policies.mjs?v=20261203j";
+import { SECTIONS } from "./sections.mjs?v=20261203j";
 
 // One page shell for the menu pages (/ko|en/events, districts, courses, shops,
 // partners) and the policy pages (page.html?view=privacy|terms|help&lang=).

@@ -1,6 +1,6 @@
 // Section pages for the top menu: /ko|en/events, districts, courses, shops, partners.
 // All listings come from the server's public-data relays; keys stay server-side.
-import { openDetail, openFromUrl } from "./detail.mjs?v=20261203i";
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203j";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? String(u).replace(/^http:/, "https:") : "");
 const koreaToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -12,33 +12,22 @@ async function getJson(url) {
   if (!r.ok || (j.status && j.status !== "ok")) throw new Error(j.status || "unavailable");
   return j;
 }
-export function mapLinks(title, lat, lng) {
-  const q = encodeURIComponent(title);
-  const kakao = Number.isFinite(lat) && Number.isFinite(lng) ? `https://map.kakao.com/link/map/${q},${lat},${lng}` : `https://map.kakao.com/?q=${q}`;
-  return { naver: `https://map.naver.com/p/search/${q}`, kakao };
-}
+export {mapLinks} from "./location.mjs?v=20261203j";
+import {mapLinks} from "./location.mjs?v=20261203j";
 
 // ---------- events ----------
-function range(item) {
-  const iso = /^\d{4}-\d{2}-\d{2}$/;
-  if (iso.test(item.eventStart || "") && iso.test(item.eventEnd || "")) return [item.eventStart, item.eventEnd];
-  const m = String(item.USAGE_DAY_WEEK_AND_TIME || "").match(/(\d{4}-\d{2}-\d{2})\s*[–~-]\s*(\d{4}-\d{2}-\d{2})/);
-  if (m) return [m[1], m[2]];
-  if (/^\d{4}-\d{2}-\d{2}$/.test(item.op_st_dt || "") && /^\d{4}-\d{2}-\d{2}$/.test(item.op_ed_dt || "") && !item.op_st_dt.startsWith("0000")) return [item.op_st_dt, item.op_ed_dt];
-  return null;
-}
+import {eventRange as range} from "./dates.mjs?v=20261203j";
 export function normalizeEvents(sets) {
   const out = [], seen = new Set();
   for (const [kind, items, label, fallbackUrl] of sets)
     for (const it of items || []) {
       const title = it.MAIN_TITLE || it.title || "";
       if (!title || seen.has(kind + title)) continue;
-      // Marine experiences and dateless exhibition venues are open regularly.
-      const r = kind === "experience" ? ["0000-01-01", "9999-12-31"] : range(it) || (kind === "exhibition" && it.title ? ["0000-01-01", "9999-12-31"] : null);
-      if (!r) continue;
+      // Missing dates are unconfirmed, never evidence of daily availability.
+      const r = range(it);
       seen.add(kind + title);
       out.push({
-        kind, title, start: r[0], end: r[1],
+        kind, title, start: r?.[0] || "", end: r?.[1] || "",
         place: it.MAIN_PLACE || it.PLACE || (/선택/.test(it.place_nm || "") ? "" : it.place_nm || ""),
         gugun: it.GUGUN_NM || "",
         lat: Number(it.LAT) || null, lng: Number(it.LNG) || null,
@@ -57,7 +46,7 @@ export function normalizeEvents(sets) {
 export function filterEvents(list, { kind = "all", gugun = "all", when = "upcoming" }, today = koreaToday()) {
   const until = when === "today" ? today : when === "week" ? addDays(today, 7) : when === "month" ? addDays(today, 31) : "9999-12-31";
   return list
-    .filter((e) => (kind === "all" || e.kind === kind) && (gugun === "all" || e.gugun === gugun) && e.end >= today && e.start <= until)
+    .filter((e) => (kind === "all" || e.kind === kind) && (gugun === "all" || e.gugun === gugun) && (when === "unconfirmed" ? !e.start || !e.end : !!e.start && !!e.end && e.end >= today && e.start <= until))
     .sort((a, b) => {
       const ao = a.start <= today, bo = b.start <= today;
       if (ao !== bo) return ao ? -1 : 1;
@@ -70,7 +59,7 @@ async function renderEvents(ctx) {
   el.innerHTML = `<div class="filters" role="group" aria-label="${esc(t("행사 필터", "Event filters"))}">
     <div class="chips" id="fKind">${kinds.map(([k, l], i) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${i === 0}">${esc(l)}</button>`).join("")}</div>
     <label>${esc(t("지역", "District"))} <select id="fGu"><option value="all">${esc(t("부산 전체", "All Busan"))}</option></select></label>
-    <label>${esc(t("기간", "When"))} <select id="fWhen"><option value="today">${esc(t("오늘", "Today"))}</option><option value="week" selected>${esc(t("이번 주", "This week"))}</option><option value="month">${esc(t("이번 달", "This month"))}</option><option value="upcoming">${esc(t("예정 전체", "All upcoming"))}</option></select></label>
+    <label>${esc(t("기간", "When"))} <select id="fWhen"><option value="today">${esc(t("오늘", "Today"))}</option><option value="week" selected>${esc(t("이번 주", "This week"))}</option><option value="month">${esc(t("이번 달", "This month"))}</option><option value="upcoming">${esc(t("예정 전체", "All upcoming"))}</option><option value="unconfirmed">${esc(t("일정 확인 필요", "Dates unconfirmed"))}</option></select></label>
   </div><p class="result-line" id="fCount" aria-live="polite">${esc(t("불러오는 중…", "Loading…"))}</p><div class="grid-cards" id="fList"></div><p class="checked" id="fChecked"></p>`;
   const settled = await Promise.allSettled(["festival", "performance", "exhibition", "experience"].map((s) => getJson("/api/v3/listings?source=" + s)));
   const pick = (i) => (settled[i].status === "fulfilled" ? settled[i].value : { items: [] });
@@ -91,14 +80,14 @@ async function renderEvents(ctx) {
     const rows = filterEvents(list, state);
     el.querySelector("#fCount").textContent = t(`${rows.length}개 행사`, `${rows.length} events`) + (failed ? t(" · 일부 출처를 잠시 불러오지 못했어요", " · some sources are temporarily unavailable") : "");
     el.querySelector("#fList").innerHTML = rows.length ? rows.slice(0, 120).map((e) => {
-      const m = mapLinks(e.place || e.title, e.lat, e.lng), permanent = e.start === "0000-01-01";
+      const m = mapLinks(e.place || e.title, e.lat, e.lng), unconfirmed = !e.start || !e.end;
       return `<article class="card" data-i="${rows.indexOf(e)}">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ""}<div class="card-b"><span class="tag">${esc(label[e.kind])}</span><h3><button type="button" class="card-open">${esc(e.title)}</button></h3>
-        <p class="meta">${permanent ? esc(t("상시 운영", "Open regularly")) : esc(e.start.slice(5).replace("-", ".") + " – " + e.end.slice(5).replace("-", "."))}${e.gugun ? " · " + esc(e.gugun) : ""}</p>${e.place ? `<p class="meta">${esc(e.place)}</p>` : ""}
+        <p class="meta">${unconfirmed ? esc(t("일정 확인 필요", "Dates unconfirmed")) : esc(e.start.slice(5).replace("-", ".") + " – " + e.end.slice(5).replace("-", "."))}${e.gugun ? " · " + esc(e.gugun) : ""}</p>${e.place ? `<p class="meta">${esc(e.place)}</p>` : ""}
         <p class="links"><a href="${esc(m.naver)}" target="_blank" rel="noopener noreferrer">${esc(t("네이버 지도", "Naver Map"))}</a> · <a href="${esc(m.kakao)}" target="_blank" rel="noopener noreferrer">${esc(t("카카오맵", "Kakao Map"))}</a>${e.sourceUrl ? ` · <a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(t("출처", "Source"))}</a>` : ""}</p>
         <button type="button" class="btn btn-lime card-open">${esc(t("자세히 보기", "View details"))}</button></div></article>`;
     }).join("") : `<div class="empty">${esc(t("조건에 맞는 행사가 없어요. 기간을 넓혀 보세요.", "No events match. Try a longer period."))}</div>`;
   };
-  const entryOf = (e) => ({ ...e, key: e.kind + ":" + e.id, tag: label[e.kind], dates: e.start === "0000-01-01" ? t("상시 운영", "Open regularly") : e.start + " – " + e.end });
+  const entryOf = (e) => ({ ...e, key: e.kind + ":" + e.id, tag: label[e.kind], dates: !e.start || !e.end ? t("일정 확인 필요", "Dates unconfirmed") : e.start + " – " + e.end });
   el.querySelector("#fList").addEventListener("click", (ev) => {
     if (!ev.target.closest(".card-open")) return;
     const card = ev.target.closest(".card"); const rows = filterEvents(list, state);
