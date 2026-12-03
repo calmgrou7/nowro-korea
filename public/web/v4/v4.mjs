@@ -391,12 +391,13 @@ for (const [id, s, ko, enLabel] of [["live", "events", "행사 전체 보기", "
   const update = () => {
     const area = areaOf[document.getElementById("pDistrict").value] || "";
     const picks = [...document.querySelectorAll('#chips .chip[aria-pressed="true"]')].map((b) => interestOf[b.dataset.id]).filter(Boolean);
-    const q = new URLSearchParams({ tab: "ROUTES" });
+    const q = new URLSearchParams({ tab: "ROUTES", mode: "recommended", when: document.getElementById("pWhen").value });
     if (area) q.set("area", area);
     if (picks.length) q.set("interests", [...new Set(picks.concat(picks.includes("food") ? ["cafe"] : []))].join(","));
     go.href = "/" + lang + "/?" + q;
   };
   document.getElementById("pDistrict").addEventListener("change", update);
+  document.getElementById("pWhen").addEventListener("change", update);
   document.getElementById("chips").addEventListener("click", () => setTimeout(update, 0));
   update();
 }

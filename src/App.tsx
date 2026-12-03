@@ -220,7 +220,7 @@ export default function App() {
     [query, setQuery] = useState(""),
     [homeSearch, setHomeSearch] = useState(""),
     [homeSearchQuery, setHomeSearchQuery] = useState(""),
-    [routeSettingsOpen, setRouteSettingsOpen] = useState(false),
+    [routeSettingsOpen, setRouteSettingsOpen] = useState(true),
     [browseArea, setBrowseArea] = useState("all"),
     [filter, setFilter] = useState("all"),
     [mapView, setMapView] = useState(false),
@@ -617,6 +617,10 @@ export default function App() {
         const pick = catalog.areas.find((x) => x.id === area);
         return { ...old, ...(pick ? { areaId: pick.id, origin: pick.point, originSource: "area" } : {}), ...(interests.length ? { interests: interests.slice(0, 8) } : {}) };
       });
+    if (q.get("tab") === "ROUTES" && q.get("mode") !== "selected") {
+      setTab("ROUTES"); setRouteSettingsOpen(true);
+      setC(old => ({ ...old, mode: "recommended", requiredPlaceId: undefined, requiredPlaceIds: undefined }));
+    }
     if (q.get("start") === "near") { setTab("ROUTES"); gps(); }
     // "Add to my route" from a detail sheet on the public pages hands over
     // the item; it is added to the saved places used by route B.
@@ -800,7 +804,7 @@ export default function App() {
       )}
       <div className="planner-heading">
         <div>
-          
+
           <h2>{c.requiredPlaceId || c.requiredPlaceIds?.length ? visitorText(lang, "선택한 장소의 여행 조건", "Preferences for your selected stops") : visitorText(lang, "추천 코스 조건 설정", "Recommended route preferences")}</h2>
         </div>
         <span className="no-login">
@@ -1176,7 +1180,7 @@ export default function App() {
     </section>
   );
   return (
-    <>
+    <div className={tab === "ROUTES" && role === "traveler" ? "route-v4" : undefined}>
       <Analytics consent={consent.analytics && status?.session?.role==='traveler'} tab={tab} lang={lang}/>
       <EmailLinkSignIn lang={lang} onChange={refresh} />
 
@@ -1204,7 +1208,7 @@ export default function App() {
             {[
               { href: "events", ko: "오늘의 행사", en: "What's on" },
               { href: "districts", ko: "동네", en: "Neighborhoods" },
-              { id: "MAP" as Tab, ko: "지역가이드", en: "Local guides" },
+
               { id: "ROUTES" as Tab, ko: "코스", en: "Routes" },
               { href: "shops", ko: "로컬 가게", en: "Local shops" },
               { href: "partners", ko: "입점 안내", en: "For shops" },
@@ -1901,14 +1905,14 @@ export default function App() {
             }
             {tab === "ROUTES" && (
               <section className="section routes-page">
-                <div className="section-heading subpage-banner routes-banner">
+                <div className="section-heading route-v4-heading">
                   <div>
-                    <span className="eyebrow">YOUR TRAVEL ROUTE</span>
+                    <span className="eyebrow">PLAN YOUR BUSAN</span>
                     <h1>
-                      {visitorText(lang, "나만의 여행코스", "Your travel route")}
+                      {visitorText(lang, "부산, 나만의 코스로", "Your Busan, your route")}
                     </h1>
                     <p className="muted">
-                      {visitorText(lang, "추천을 받거나, 내가 고른 장소만 연결하세요. 두 방식 중 하나를 선택해주세요.", "Choose recommendations for your conditions or an itinerary using only your chosen stops.")}
+                      {c.mode === "selected" ? visitorText(lang,"담아둔 장소 중 함께 방문할 곳을 골라 이동 순서를 확인하세요.","Choose the stops you want to visit and compare their travel order.") : visitorText(lang, "출발 동네와 관심사를 확인하고, 시간과 예산을 정해 코스를 추천받으세요.", "Check your neighborhood and interests, then set your time and budget to find a route.")}
                     </p>
                   </div>
                   <button
@@ -1919,7 +1923,7 @@ export default function App() {
                     {visitorText(lang, "저장한 장소에서 선택", "Choose saved places")}
                   </button>
                 </div>
-                <div className="inline"><button className="secondary" aria-pressed={c.mode!=='selected'} onClick={startRecommendedRoute}>{visitorText(lang,'내 조건으로 추천받기','Recommendations for me')}</button><button className="secondary" aria-pressed={c.mode==='selected'} onClick={openRouteLibrary}>{visitorText(lang,'내 장소 동선 만들기','My chosen stops')}</button></div>
+                <div className="route-mode-tabs"><button className="secondary" aria-pressed={c.mode!=='selected'} onClick={startRecommendedRoute}>{visitorText(lang,'내 조건으로 추천받기','Recommendations for me')}</button><button className="secondary" aria-pressed={c.mode==='selected'} onClick={openRouteLibrary}>{visitorText(lang,'내 장소 동선 만들기','My chosen stops')}</button></div>
                 <ol className="journey-steps">
                   <li>{c.mode==='selected'?visitorText(lang,"이번 장소 선택","Choose stops for this visit"):visitorText(lang,"내 위치·시간·예산","My location, time and budget")}</li>
                   <li>{c.mode==='selected'?visitorText(lang,"이동수단 선택","Choose transport"):visitorText(lang,"맞춤 장소 추천","Suggested places")}</li>
@@ -1928,6 +1932,7 @@ export default function App() {
                   </li>
                 </ol>
                 {c.mode==='selected'&&<section id="route-library"><label>{visitorText(lang,'장소 사이 이동수단','Transport between stops')}<select value={c.transport} onChange={e=>setC(old=>({...old,transport:e.target.value as Conditions['transport']}))}><option value="walk">{T('walk')}</option><option value="transit">{T('transit')}</option><option value="car">{T('car')}</option></select></label><SavedPlaces syncing={catalogSyncing} lang={lang} onPlan={planSaved} places={catalog.places} onRefresh={async items => { await recheckSaved(items); }} /></section>}
+                {c.mode!=="selected"&&new URLSearchParams(location.search).get("when")==="later"&&<p className="notice">{visitorText(lang,"다른 날짜의 여행을 계획하고 있어요. 아래 출발 날짜와 시간을 변경해주세요.","Planning another day? Set your departure date and time below.")}</p>}
                 {c.mode!=="selected"&&<details className="route-conditions" open={routeSettingsOpen} onToggle={e=>setRouteSettingsOpen(e.currentTarget.open)}><summary>{visitorText(lang,'시간·예산·이동수단 설정','Set time, budget and transport')}</summary>{plannerView}</details>}
                 {routes !== null && (
                   <section id="results" className="section">
@@ -2727,6 +2732,6 @@ export default function App() {
           </button>
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -174,3 +174,30 @@ html,body{overflow-x:clip;max-width:100%}
 .signin-split,.signin-body,.account-panel,.account-sections{min-width:0}
 .topbar{max-width:100%;min-width:0}
 .topbar>*{min-width:0}
+
+/* Course workspace shares the public v4 harbour palette and content width. */
+.route-v4{--ink:#0e2236;--muted:#5b6b7a;--line:#d6dfe6;min-height:100dvh;background:#f3f6f8;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif}
+.route-v4 .topbar{background:#0e2236;color:#eaf1f6;min-height:64px;padding:12px max(20px,calc((100vw - 1200px)/2));gap:24px;border:0}
+.route-v4 .brand-logo{background:white;border-radius:8px;padding:6px 10px;flex-shrink:0}
+.route-v4 .brand-logo img{width:140px;height:auto}
+.route-v4 .desktop-nav{gap:18px}.route-v4 .desktop-nav a,.route-v4 .desktop-nav button{color:#afc1d0;font-size:14px;white-space:nowrap}
+.route-v4 .desktop-nav .active{color:#c0ee48}.route-v4 .top-actions{color:#eaf1f6}.route-v4 .top-actions select{color:inherit}.route-v4 .top-actions option{color:#0e2236}
+.route-v4 .page{max-width:1200px;margin:auto;padding:32px 20px 100px}
+.route-v4 .routes-page{padding-top:0}.route-v4-heading{padding:0 0 24px;gap:20px;align-items:flex-start;background:none;min-height:0;border:0}
+.route-v4-heading h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.035em;margin:12px 0}
+.route-v4-heading .eyebrow{color:#1d4e73;font-size:12px}.route-v4-heading p{font-size:16px;max-width:680px;line-height:1.6}
+.route-v4 .action-link,.route-v4 button.secondary{border-radius:999px;background:white;border:1px solid #d6dfe6;color:#0e2236}
+.route-mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}.route-v4 .route-mode-tabs button[aria-pressed="true"]{background:#0e2236;color:white;border-color:#0e2236}
+.route-v4 .journey-steps{margin:0 0 24px}.route-v4 .journey-steps li{background:white}
+.route-v4 .route-conditions{background:white;border:1px solid #d6dfe6;border-radius:16px;overflow:hidden;padding:0}
+.route-v4 .route-conditions>summary{padding:18px 24px;font-size:16px}.route-v4 .route-conditions .planner{border:0;border-top:1px solid #e7edf2;border-radius:0;padding:24px;background:white}
+.route-v4 .planner-heading h2{font-size:22px}.route-v4 .planner-grid{gap:20px}.route-v4 input,.route-v4 select{background:#f6f8fa;border-color:#d6dfe6;border-radius:10px;min-width:0}
+.route-v4 .primary{background:#c0ee48;color:#14240a;border-radius:999px}.route-v4 .saved-routes-disclosure{background:white;border:1px solid #d6dfe6;border-radius:14px;padding:20px}
+.route-v4 #route-library{background:white;border:1px solid #d6dfe6;border-radius:16px;padding:24px}
+@media(max-width:960px){.route-v4 .topbar{padding:12px 16px;gap:12px}.route-v4 .desktop-nav{display:none}.route-v4 .top-actions{margin-left:auto}.route-v4 .page{padding:24px 16px 100px}}
+@media(max-width:600px){.route-v4-heading{display:block}.route-v4-heading .action-link{margin-top:12px}.route-v4 .top-actions .city{display:none}.route-v4 .route-conditions .planner,.route-v4 #route-library{padding:16px}.route-v4 .planner-grid{grid-template-columns:minmax(0,1fr)}.route-v4 .route-date-row{grid-template-columns:minmax(0,1fr)}.route-v4 .journey-steps{flex-wrap:wrap;gap:8px}.route-v4 .route-mode-tabs button{flex:1;min-width:0;padding:12px;font-size:14px}}
+
+.route-v4 .top-actions select{background:#0e2236;color:#eaf1f6;border:1px solid #41556a;border-radius:999px;padding:8px 20px 8px 10px;min-height:36px}
+.route-v4 .language-select>svg{color:#eaf1f6}.route-v4 .desktop-nav button{border:0;background:transparent}.route-v4 .desktop-nav button.active{box-shadow:none}
+.route-v4 .routes-page{margin-top:0}.route-v4-heading{margin-bottom:12px}.route-v4 .route-conditions>summary{margin:0;padding:16px 24px}.route-v4 .planner-heading{margin-bottom:18px}
+@media(max-width:600px){.route-v4 .routes-page{padding-top:0}.route-v4-heading{padding-bottom:16px}.route-v4 .journey-steps{margin-bottom:16px}.route-v4 .route-mode-tabs{margin-bottom:16px}}
