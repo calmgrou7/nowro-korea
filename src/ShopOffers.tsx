@@ -29,7 +29,7 @@ export function ShopOffers({ ko }: { ko: boolean }) {
   useEffect(() => { api("shop/offers").then(load).catch((e) => setNote(e.message)); }, []);
   const run = async (fn: () => Promise<any>, done: string) => {
     setNote("");
-    try { const r = await fn(); if (r?.menu) load(r); setNote(done); } catch (e: any) { setNote(L("Not saved: ", "저장 안 됨: ") + e.message); }
+    try { const r = await fn(); if (r?.menu) load(r); setNote(done); return true; } catch (e: any) { setNote(L("Not saved: ", "저장 안 됨: ") + e.message); return false; }
   };
   if (!offers) return note ? <p className="notice" role="alert">{note === "SHOP_NOT_LINKED" ? L("Your shop is not linked yet. It is linked when the business is approved.", "아직 매장이 연결되지 않았어요. 업체 승인 후 연결됩니다.") : note}</p> : null;
   const num = (v: string) => Math.max(0, Math.floor(Number(v) || 0));
@@ -66,7 +66,7 @@ export function ShopOffers({ ko }: { ko: boolean }) {
         <label>{L("Courses (IDs, comma-separated)", "적용 코스(ID, 쉼표로 구분)")}<input id="coupon-courses" value={draft.courseIds.join(",")} onChange={(e) => setDraft({ ...draft, courseIds: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></label>
         <label className="check"><input id="coupon-stack" type="checkbox" checked={draft.stackable} onChange={(e) => setDraft({ ...draft, stackable: e.target.checked })} />{L("Can be combined with other discounts", "다른 할인과 함께 사용 가능")}</label>
       </div>
-      <button type="button" onClick={() => run(() => api("shop/coupons", { data: draft }), L("Coupon saved", "쿠폰을 저장했어요")).then(() => setDraft(blank()))}>{L("Save coupon", "쿠폰 저장")}</button>
+      <button type="button" onClick={() => run(() => api("shop/coupons", { data: draft }), L("Coupon saved", "쿠폰을 저장했어요")).then((ok) => { if (ok) setDraft(blank()); })}>{L("Save coupon", "쿠폰 저장")}</button>
 
       <h3>{L("Your coupons", "내 쿠폰")}</h3>
       {offers.coupons.length === 0 && <p className="muted">{L("No coupons yet.", "아직 쿠폰이 없어요.")}</p>}
@@ -86,6 +86,26 @@ export function ShopOffers({ ko }: { ko: boolean }) {
       </div>
       <button type="button" onClick={() => run(() => api("shop/coupons/redeem", voucher).then(() => api("shop/offers")), L("Coupon used", "쿠폰 사용 처리했어요"))}>{L("Mark as used", "사용 처리")}</button>
       {note && <p className="notice" role="status">{note}</p>}
+    </section>
+  );
+}
+
+// Admin: review and pause any shop coupon.
+export function AdminShopCoupons({ ko }: { ko: boolean }) {
+  const L = (k: string, e: string) => (ko ? k : e);
+  const [rows, setRows] = useState<any[] | null>(null);
+  useEffect(() => { api("operator/shop-coupons").then((r) => setRows(r.coupons)).catch(() => setRows([])); }, []);
+  if (!rows) return null;
+  return (
+    <section className="panel shop-offers">
+      <h2>{L("가게 쿠폰 검수", "Shop coupon review")}</h2>
+      {!rows.length && <p className="muted">{L("등록된 가게 쿠폰이 없습니다.", "No shop coupons yet.")}</p>}
+      {rows.map((c) => (
+        <div className="operator-row" key={c.id}>
+          <span><b>{c.shop}</b> · {c.title} · {c.startDate}–{c.endDate} · {L("발급", "issued")} {c.issued}/{c.quantity} · {L("사용", "used")} {c.used} · {c.status}</span>
+          <button type="button" className="secondary" onClick={() => api("operator/shop-coupons/status", { id: c.id, status: c.status === "active" ? "paused" : "active" }).then((r) => setRows(r.coupons)).catch(() => {})}>{c.status === "active" ? L("중지", "Pause") : L("재개", "Resume")}</button>
+        </div>
+      ))}
     </section>
   );
 }

@@ -100,3 +100,26 @@ test("coupon rules are enforced at issue and at the counter", () => {
     store.close();
   }
 });
+
+test("travellers see their own coupon codes; admins can review and pause any shop coupon", async () => {
+  const { myShopVouchers, adminShopCoupons, adminSetShopCouponStatus } = await import("../server/shop-offers.mjs");
+  const store = new Store();
+  try {
+    const { owner, admin } = approvedShop(store);
+    const id = saveShopCoupon(store, owner, { data: coupon() }).coupons[0].id;
+    const traveller = store.session();
+    const v = issueShopCoupon(store, traveller, id, { now: at() }).id;
+    const mine = myShopVouchers(store, traveller);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].id, v);
+    assert.equal(mine[0].title, coupon().title);
+    assert.deepEqual(myShopVouchers(store, store.session()), []);
+    assert.throws(() => adminShopCoupons(store, owner), /FORBIDDEN/);
+    const rows = adminShopCoupons(store, admin);
+    assert.equal(rows[0].shop, "Millak Bridge Cafe");
+    adminSetShopCouponStatus(store, admin, { id, status: "paused" });
+    assert.throws(() => issueShopCoupon(store, store.session(), id, { now: at() }), /COUPON_PAUSED/);
+  } finally {
+    store.close();
+  }
+});

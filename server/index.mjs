@@ -1,5 +1,5 @@
 import {homepageRequest,homepageFile,v3Api,sectionRequest,renderSectionHtml} from './v3-home.mjs';
-import {shopOffers,saveMenu,saveShopCoupon,setShopCouponStatus,publicShopOffers,issueShopCoupon,redeemShopCoupon} from './shop-offers.mjs';
+import {shopOffers,saveMenu,saveShopCoupon,setShopCouponStatus,publicShopOffers,issueShopCoupon,redeemShopCoupon,myShopVouchers,adminShopCoupons,adminSetShopCouponStatus} from './shop-offers.mjs';
 import {distinctEvents} from '../shared/event-identity.ts';
 import http from "node:http";
 import { readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
@@ -456,6 +456,15 @@ export function createApp(store, options = {}) {
           break;
         case "GET /api/shop/public-offers":
           out = publicShopOffers(store, url.searchParams.get("placeId"));
+          break;
+        case "GET /api/operator/shop-coupons":
+          out = { coupons: adminShopCoupons(store, s) };
+          break;
+        case "POST /api/operator/shop-coupons/status":
+          out = { coupons: adminSetShopCouponStatus(store, s, body) };
+          break;
+        case "GET /api/shop/my-vouchers":
+          out = { vouchers: myShopVouchers(store, s) };
           break;
         case "POST /api/shop/coupons/issue":
           out = issueShopCoupon(store, s, body.couponId);

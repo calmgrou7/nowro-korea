@@ -58,7 +58,8 @@ import { MerchantListings, PublicListings, ListingDetail } from "./Listings";
 import { Shop, CompletionRewards, AdminRewards } from "./Rewards";
 import { Account } from "./Account";
 import { BusinessApplicationPanel, AdminBusinesses } from "./Businesses";
-import { ShopOffers } from "./ShopOffers";
+import { ShopOffers, AdminShopCoupons } from "./ShopOffers";
+import { PartnerStops } from "./PartnerStops";
 import { takeAuthReturn, takeSignInStart, releaseRequests } from "./auth-return";
 import { afterSignInUrl } from "../shared/auth-return";
 import { EmailLinkSignIn } from "./EmailLinkSignIn";
@@ -1296,6 +1297,7 @@ export default function App() {
             {role === "partner" && status?.session?.shopLinked && (
               <ShopOffers ko={lang === "ko"} />
             )}
+            {role === "admin" && (adminPage === "listings" || adminPage === "rewards") && <AdminShopCoupons ko={lang === "ko"} />}
             <div hidden={role==='admin' && adminPage!=='rewards'}>
             {role === "admin" && <AdminRewards lang={lang} />}
             </div>
@@ -1944,6 +1946,7 @@ export default function App() {
                   </section>
                 )}
                 <RouteBenefits lang={lang} hasRoutes={!!routes?.length} />
+                <PartnerStops lang={lang} areaIds={[...new Set((routes || []).flatMap((r: any) => r.stops.map((st: any) => catalog?.places.find((p) => p.id === st.placeId)?.areaId)).filter(Boolean))] as string[]} />
                 <p className="muted">
                   {visitorText(lang, "코스는 이동과 방문을 위한 계획안입니다. 실제 운영시간·요금과 예약 필요 여부는 공식 안내에서 확인해주세요.", "Routes are travel plans. Confirm opening hours, prices and reservations with the official venue.")}
                 </p>

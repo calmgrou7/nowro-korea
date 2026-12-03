@@ -215,3 +215,35 @@ export function redeemShopCoupon(store, s, body, { now = Date.now() } = {}) {
     return { status: "used" };
   });
 }
+
+// The traveller's own shop coupons (codes to show at the counter).
+export function myShopVouchers(store, s) {
+  return store.db
+    .prepare(
+      "SELECT v.id,v.status,v.created,v.redeemed,c.place_id placeId,c.data FROM shop_vouchers v JOIN shop_coupons c ON c.id=v.coupon_id WHERE v.user_id=? ORDER BY v.created DESC LIMIT 50",
+    )
+    .all(s.user_id)
+    .map(({ data, ...v }) => {
+      const d = JSON.parse(data);
+      return { ...v, title: d.title, endDate: d.endDate, timeStart: d.timeStart, timeEnd: d.timeEnd, minOrder: d.minOrder, serviceMode: d.serviceMode };
+    });
+}
+
+// Admin moderation: every shop coupon with its shop, and the power to pause one.
+export function adminShopCoupons(store, s) {
+  if (s.role !== "admin") fail("FORBIDDEN", 403);
+  return store.db.prepare("SELECT c.*, l.data listing FROM shop_coupons c LEFT JOIN listings l ON l.id=c.place_id ORDER BY c.updated DESC LIMIT 200").all().map((r) => {
+    const v = couponView(store, r);
+    const l = r.listing ? JSON.parse(r.listing) : {};
+    return { ...v, shop: l.titleKo || l.businessName || r.place_id };
+  });
+}
+export function adminSetShopCouponStatus(store, s, body) {
+  if (s.role !== "admin") fail("FORBIDDEN", 403);
+  const row = store.db.prepare("SELECT id FROM shop_coupons WHERE id=?").get(body?.id);
+  if (!row) fail("NOT_FOUND", 404);
+  if (!["active", "paused"].includes(body.status)) fail("INVALID_COUPON");
+  store.db.prepare("UPDATE shop_coupons SET status=?,updated=? WHERE id=?").run(body.status, new Date().toISOString(), row.id);
+  store.audit(s.user_id, "admin_shop_coupon_status", { id: row.id, status: body.status });
+  return adminShopCoupons(store, s);
+}
