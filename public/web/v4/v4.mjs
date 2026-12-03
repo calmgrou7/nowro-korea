@@ -1,5 +1,5 @@
-import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203h";
-import { openDetail, openFromUrl } from "./detail.mjs?v=20261203h";
+import { CONTACT, POLICY_VERSION, businessLine } from "../policies.mjs?v=20261203i";
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203i";
 
 // Sign-in returns (Google OAuth and email links) land on "/" with the tokens in
 // the URL fragment. Only the app can finish sign-in, so hand the fragment over

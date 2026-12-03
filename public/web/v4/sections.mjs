@@ -1,6 +1,6 @@
 // Section pages for the top menu: /ko|en/events, districts, courses, shops, partners.
 // All listings come from the server's public-data relays; keys stay server-side.
-import { openDetail, openFromUrl } from "./detail.mjs?v=20261203h";
+import { openDetail, openFromUrl } from "./detail.mjs?v=20261203i";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? String(u).replace(/^http:/, "https:") : "");
 const koreaToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);

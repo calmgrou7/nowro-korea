@@ -103,7 +103,8 @@ async function loadMore(entry, { t, lang }) {
       if (r.status !== "ok") throw new Error("unavailable");
       if (r.address && !entry.address) rows.push([t("주소", "Address"), r.address]);
       if (r.tel && !entry.tel) rows.push([t("문의", "Contact"), r.tel]);
-      for (const [k, v] of Object.entries(r.info || {})) rows.push([(INFO_LABELS[k] || [k, k])[lang === "en" ? 1 : 0], v]);
+      // Dates are already shown above; only labelled fields are listed.
+      for (const [k, v] of Object.entries(r.info || {})) if (INFO_LABELS[k] && !(k === "eventplace" && entry.place)) rows.push([INFO_LABELS[k][lang === "en" ? 1 : 0], v]);
       text = r.overview || "";
       homepage = safeUrl(r.homepage);
     } else return;
