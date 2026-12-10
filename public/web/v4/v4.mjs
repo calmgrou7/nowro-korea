@@ -67,6 +67,26 @@ const nav = [["events", t("오늘의 행사", "What's on")], ["districts", t("�
 const here = location.pathname + location.search;
 const local = (hash) => here + hash;
 document.getElementById("nav").innerHTML = nav.map(([s, l]) => `<a href="${sectionUrl(s)}">${esc(l)}</a>`).join("");
+const homeMobileMenu = document.getElementById("homeMobileMenu");
+const mobileNav = document.getElementById("homeMobileNav");
+if (homeMobileMenu && mobileNav) {
+  const summary = homeMobileMenu.querySelector("summary");
+  summary.setAttribute("aria-label", t("메뉴", "Menu"));
+  mobileNav.setAttribute("aria-label", t("모바일 여행 메뉴", "Mobile travel menu"));
+  mobileNav.innerHTML = nav.slice(0, 4).map(([s, label]) =>
+    `<a href="${sectionUrl(s)}">${esc(label)}</a>`).join("") +
+    `<a href="${app("tab=TODAY&login=1")}">${esc(t("로그인 · 내 계정", "Sign in or my account"))}</a>`;
+  mobileNav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) homeMobileMenu.open = false;
+  });
+  homeMobileMenu.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && homeMobileMenu.open) {
+      event.preventDefault();
+      homeMobileMenu.open = false;
+      summary.focus();
+    }
+  });
+}
 const langSel = document.getElementById("lang");
 langSel.value = lang;
 langSel.addEventListener("change", () => { location.href = "/" + langSel.value + "/"; });
@@ -86,6 +106,12 @@ document.getElementById("main").innerHTML = `
 <section class="hero">
   <img class="hero-img" src="images/hero.webp" alt="${esc(t("광안리 해변에서 본 해 질 녘 광안대교", "Gwangan Bridge at dusk seen from Gwangalli Beach"))}">
   <div class="wrap">
+    <div class="home-mobile-intro">
+      <p class="home-mobile-kicker">${esc(t("부산 여행 가이드", "Busan travel guide"))}</p>
+      <h1>${esc(t("오늘 부산에서 어디 갈까?", "Where to go in Busan today?"))}</h1>
+      <p>${esc(t("동네, 볼거리, 산책 코스를 한눈에.", "Discover neighborhoods, events, and routes."))}</p>
+      <a class="btn btn-lime home-mobile-cta" href="${sectionUrl("events")}">${esc(t("오늘 볼거리 보기", "See things to do today"))} →</a>
+    </div>
     <span class="live-pill"><b></b><span id="liveCount">${esc(t("오늘 부산 행사를 불러오는 중", "Loading today's events in Busan"))}</span></span>
     <h1>${en ? "Busan, routed by <em>what's on today.</em>" : "오늘 열리는 것으로<br><em>부산을 잇다.</em>"}</h1>
     <p class="lede">${esc(t("동네와 관심사를 고르면 오늘의 축제·전시·공연을 걷기 좋은 코스로 묶고, 그 사이 동네 가게와 쿠폰을 함께 보여드려요.", "Pick a neighborhood and what you love. NOWRO links today's festivals, exhibitions and shows into one walkable course, with local shops and their coupons between the stops."))}</p>
@@ -98,6 +124,12 @@ document.getElementById("main").innerHTML = `
     <p class="planner-note">${esc(t("위치 권한 없이도 동네를 골라 시작할 수 있어요. 내 위치(GPS) 사용은 선택입니다.", "You can start by picking a neighborhood. Using your device location is optional."))}</p>
   </div>
 </section>
+
+<nav class="wrap home-mobile-shortcuts" aria-label="${esc(t("여행 바로가기", "Travel shortcuts"))}">
+  <a href="${sectionUrl("districts")}">${esc(t("동네", "Areas"))}</a>
+  <a href="${sectionUrl("courses")}">${esc(t("추천 코스", "Routes"))}</a>
+  <a href="${sectionUrl("shops")}">${esc(t("로컬 가게", "Local shops"))}</a>
+</nav>
 
 <section class="board-band sec" id="live">
   <div class="wrap">
