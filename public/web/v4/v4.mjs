@@ -156,8 +156,8 @@ document.getElementById("main").innerHTML = `
 <section class="sec" id="courses" data-flush>
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">${esc(t("이번 주 코스 아이디어", "Course ideas this week"))}</p><h2>${esc(t("행사를 중심으로 코스를 짜 보세요", "Build a course around what's on"))}</h2></div>
-      <p>${esc(t("지금 진행 중인 행사입니다. 누르면 코스 만들기에서 시간·예산·동행에 맞춰 경로를 계산합니다.", "These events are on now. Open one to plan a route that fits your time, budget and company."))}</p>
+      <div><p class="eyebrow">${esc(t("이번 주 코스 아이디어", "Course ideas this week"))}</p><h2>${esc(t("행사를 둘러보고 코스를 짜 보세요", "Browse events and plan a route"))}</h2></div>
+      <p>${esc(t("공공데이터에 등록된 행사입니다. 코스 만들기에서는 출발 동네와 관심사를 직접 고릅니다.", "These events are listed in public data. In the route planner, choose your own starting area and interests."))}</p>
     </div>
     <div class="courses" id="courseCards"></div>
   </div>
@@ -294,10 +294,11 @@ function renderBoard(items, checkedAt) {
     document.getElementById("board").innerHTML = `<div class="empty">${esc(t("앞으로 3주 안에 확인된 행사가 없습니다.", "No confirmed events in the next three weeks."))}</div>`;
     return;
   }
-  const status = (e) => (e.start <= today ? `<td class="st on">● ${esc(t(fmtDate(e.end) + "까지", "Until " + fmtDate(e.end)))}</td>` : `<td class="st soon">◐ ${esc(t(fmtDate(e.start) + " 시작", "Starts " + fmtDate(e.start)))}</td>`);
-  document.getElementById("board").innerHTML = `<div class="board"><div class="board-scroll"><table>
-    <thead><tr><th>${esc(t("기간", "Dates"))}</th><th>${esc(t("행사", "What's on"))}</th><th>${esc(t("종류", "Type"))}</th><th>${esc(t("지역", "Where"))}</th><th>${esc(t("상태", "Status"))}</th></tr></thead>
-    <tbody>${rows.map((e) => `<tr><td class="t">${esc(e.start.slice(5).replace("-", "."))}<small>– ${esc(e.end.slice(5).replace("-", "."))}</small></td><td class="ev"><button type="button" class="row-open" data-i="${rows.indexOf(e)}">${esc(e.title)}</button><small>${esc(e.place)}</small><span class="src">${esc(t("출처", "Source"))}: ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source)}</span></td><td><span class="tag">${esc(e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"))}</span></td><td>${esc(e.gugun)}</td>${status(e)}</tr>`).join("")}</tbody>
+  const datesCell = (e) => `<td role="cell" class="t">${esc(e.start.slice(5).replace("-", "."))}<small>– ${esc(e.end.slice(5).replace("-", "."))}</small></td>`;
+  const status = (e) => (e.start <= today ? `<td role="cell" class="st on">● ${esc(t(fmtDate(e.end) + "까지", "Until " + fmtDate(e.end)))}</td>` : `<td role="cell" class="st soon">◐ ${esc(t(fmtDate(e.start) + " 시작", "Starts " + fmtDate(e.start)))}</td>`);
+  document.getElementById("board").innerHTML = `<div class="board"><div class="board-scroll"><table role="table" aria-label="${esc(t("부산 행사 일정", "Busan event schedule"))}">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">${esc(t("행사", "What's on"))}</th><th role="columnheader" scope="col">${esc(t("기간", "Dates"))}</th><th role="columnheader" scope="col">${esc(t("종류", "Type"))}</th><th role="columnheader" scope="col">${esc(t("지역", "Where"))}</th><th role="columnheader" scope="col">${esc(t("상태", "Status"))}</th></tr></thead>
+    <tbody role="rowgroup">${rows.map((e, i) => `<tr role="row"><td role="cell" class="ev"><button type="button" class="row-open" data-i="${i}">${esc(e.title)}</button><small>${esc(e.place)}</small><span class="src">${esc(t("출처", "Source"))}: ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(e.source)}</a>` : esc(e.source)}</span></td>${datesCell(e)}<td role="cell"><span class="tag">${esc(e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"))}</span></td><td role="cell">${esc(e.gugun)}</td>${status(e)}</tr>`).join("")}</tbody>
   </table></div></div>`;
   const entryOf = (e) => ({ ...e, key: (e.kind === "show" ? "show" : "festival") + ":" + e.id, tag: e.kind === "show" ? t("공연", "Show") : t("축제", "Festival"), dates: e.start + " – " + e.end });
   document.getElementById("board").onclick = (ev) => { const b = ev.target.closest(".row-open"); if (b) openDetail(entryOf(rows[Number(b.dataset.i)]), { t, lang, app }); };
@@ -318,8 +319,8 @@ function renderCourses() {
     const img = d ? "images/" + d.img : "images/hero.webp";
     return `<article class="course"><div class="ph"><img src="${img}" alt="" loading="lazy"><span class="badge">${esc(t(fmtDate(e.end) + "까지", "Until " + fmtDate(e.end)))}</span></div>
       <div class="body"><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.gugun)}</span><span>${esc(e.place)}</span></div>
-      <p>${esc(t("이 행사를 넣어 시간·예산·동행에 맞는 코스를 계산해 보세요. 근처 제휴 가게와 쿠폰이 함께 표시됩니다.", "Add this event and get a route for your time, budget and company, with nearby partner shops and their coupons."))}</p><div class="perforation"></div></div>
-      <div class="c-foot"><span class="save">${esc(e.source)}</span><a class="btn" href="${app("tab=ROUTES")}">${esc(t("코스 만들기", "Plan route"))}</a></div></article>`;
+      <p>${esc(t("이 행사가 코스에 자동으로 추가되지는 않아요.", "This event is not automatically added to your route."))}</p><div class="perforation"></div></div>
+      <div class="c-foot"><span class="save">${esc(e.source)}</span><a class="btn" href="${app("tab=ROUTES")}">${esc(t("일반 코스 만들기", "Open route planner"))}</a></div></article>`;
   }).join("");
 }
 listings("festival")

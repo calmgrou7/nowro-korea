@@ -315,7 +315,7 @@ h1,h2,h3,.lede,p{word-break:keep-all;overflow-wrap:anywhere}
 /* Mobile: keep the menu as a scrollable row under the logo instead of hiding it */
 @media (max-width:960px){
   .top .wrap{height:auto;flex-wrap:wrap;padding-block:10px;row-gap:6px}
-  .nav{display:flex;order:3;width:100%;margin-left:0;overflow-x:auto;gap:18px;padding-bottom:4px;scrollbar-width:none}
+  .nav{display:flex;flex-wrap:wrap;order:3;width:100%;margin-left:0;gap:4px 16px;padding-bottom:4px}
   .nav a{white-space:nowrap;font-size:.88rem}
 }
 /* ---- Mobile width safety (no sideways scrolling) ---- */
@@ -365,7 +365,7 @@ html.sheet-open{overflow:hidden}
 
 /* Homepage only: a traveler-first entrance on small screens. */
 .home-mobile-menu,.home-mobile-intro,.home-mobile-shortcuts{display:none}
-@media (max-width:640px){
+@media (max-width:720px){
   body:has(.home-mobile-intro) .top .wrap{height:60px;flex-wrap:nowrap;padding-block:0;gap:8px}
   body:has(.home-mobile-intro) .top .nav,
   body:has(.home-mobile-intro) .top #signin,
@@ -389,4 +389,19 @@ html.sheet-open{overflow:hidden}
   .home-mobile-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:13px}
   .home-mobile-shortcuts a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:.875rem;font-weight:650;text-decoration:none}
   .home-mobile-shortcuts + .sec{padding-block-start:32px}
+}
+
+/* Narrow event boards: show all fields without scrolling across the page. */
+@media(max-width:860px){
+  .board-scroll{overflow:visible}
+  .board table,.board tbody{display:block;min-width:0;width:100%}
+  .board thead{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .board tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:14px 16px;border-bottom:1px solid var(--band-line)}
+  .board tbody tr:last-child{border-bottom:0}
+  .board tbody td{display:block;min-width:0;border:0;padding:0}
+  .board .ev{grid-column:1/-1}
+  .board .row-open{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+  .board .t{font-size:1rem}
+  .board .t small{display:inline}
+  .board .st{white-space:normal}
 }

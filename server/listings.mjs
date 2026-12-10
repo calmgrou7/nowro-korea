@@ -158,19 +158,28 @@ export function operatorListings(db, s) {
     .all(...(s.role === "admin" ? [] : [s.user_id]))
     .map(expose);
 }
+const publicListingFields = [
+  "kind", "category", "areaId", "businessName", "titleKo", "titleEn",
+  "summaryKo", "summaryEn", "descriptionKo", "descriptionEn", "address",
+  "contact", "bookingUrl", "hours", "inclusions", "exclusions", "cancellation",
+  "promotion", "eventStart", "eventEnd", "priceMin", "priceMax", "duration",
+  "images", "priceUnknown", "menu", "blog",
+];
+function visitorListing({ id, status, data, created, updated }) {
+  return { id, status, data: Object.fromEntries(
+    publicListingFields.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]),
+  ), created, updated };
+}
 export function publicListings(db) {
   const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   const saved = db
     .prepare(
-      "SELECT * FROM listings WHERE status='published' ORDER BY updated DESC",
+      "SELECT id,status,data,created,updated FROM listings WHERE status='published' ORDER BY updated DESC",
     )
     .all()
-    .filter((row) => {
-      const data = JSON.parse(row.data);
-      return !data.eventEnd || data.eventEnd >= today;
-    })
-    .map(expose);
-  return [...curatedEvents.filter((v) => !v.data.eventEnd || v.data.eventEnd >= today), ...saved];
+    .map(({ data, ...record }) => ({ ...record, data: JSON.parse(data) }))
+    .filter(({ data }) => !data.eventEnd || data.eventEnd >= today);
+  return [...curatedEvents.filter((v) => !v.data.eventEnd || v.data.eventEnd >= today), ...saved].map(visitorListing);
 }
 export function saveListing(store, s, body) {
   authorized(s);

@@ -92,7 +92,11 @@ test("provider draft → submission → admin publication → edit hides pending
       /FORBIDDEN/,
     );
     reviewListing(s, admin, { id: draft.id, approved: true, note: "Reviewed" });
-    assert.equal(publicListings(s.db)[0].data.titleKo, data.titleKo);
+    const published = publicListings(s.db)[0];
+    assert.equal(published.data.titleKo, data.titleKo);
+    assert.ok(allPublicListings(s.db).every((listing) => !Object.hasOwn(listing, "reviewNote")));
+    assert.equal(Object.hasOwn(published.data, "imageRights"), false);
+    assert.equal(operatorListings(s.db, partner)[0].reviewNote, "Reviewed");
     archiveListing(s, partner, { id: draft.id });
     assert.equal(publicListings(s.db).length, 0);
     assert.equal(operatorListings(s.db, partner)[0].status, "archived");
