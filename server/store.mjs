@@ -531,32 +531,37 @@ export class Store {
     };
   }
   setConsent(s, b) {
-    const analytics = !!b?.analytics,
-      location = !!b?.location,
-      now = new Date().toISOString();
+    if (!b || typeof b !== "object" || Array.isArray(b))
+      throw new ServiceError("INVALID_CONSENT");
+    const changesAnalytics = Object.hasOwn(b, "analytics");
+    const changesLocation = Object.hasOwn(b, "location");
+    if ((!changesAnalytics && !changesLocation) ||
+        (changesAnalytics && typeof b.analytics !== "boolean") ||
+        (changesLocation && typeof b.location !== "boolean"))
+      throw new ServiceError("INVALID_CONSENT");
+    const now = new Date().toISOString();
     return this.tx(() => {
       const prev = this.db
-        .prepare("SELECT analytics,location FROM consent WHERE user_id=?")
+        .prepare("SELECT version,location_version,analytics,location FROM consent WHERE user_id=?")
         .get(s.user_id);
+      const analytics = changesAnalytics ? b.analytics : !!prev?.analytics;
+      const location = changesLocation ? b.location : !!prev?.location;
+      const version = changesAnalytics ? CONSENT_VERSIONS.analytics : (prev?.version || "");
+      const locationVersion = changesLocation ? CONSENT_VERSIONS.location : (prev?.location_version || "");
       const log = this.db.prepare("INSERT INTO consent_log VALUES (?,?,?,?,?,?)");
-      if (!prev || !!prev.analytics !== analytics)
-        log.run(randomUUID(), s.user_id, "analytics", Number(analytics), CONSENT_VERSIONS.analytics, now);
-      if (!prev || !!prev.location !== location)
-        log.run(randomUUID(), s.user_id, "location", Number(location), CONSENT_VERSIONS.location, now);
+      if (changesAnalytics && (!prev || prev.version !== version || !!prev.analytics !== analytics))
+        log.run(randomUUID(), s.user_id, "analytics", Number(analytics), version, now);
+      if (changesLocation && (!prev || prev.location_version !== locationVersion || !!prev.location !== location))
+        log.run(randomUUID(), s.user_id, "location", Number(location), locationVersion, now);
       this.db
         .prepare(
           "INSERT INTO consent(user_id,version,analytics,location,updated,location_version) VALUES (?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET version=excluded.version,analytics=excluded.analytics,location=excluded.location,updated=excluded.updated,location_version=excluded.location_version",
         )
-        .run(s.user_id, CONSENT_VERSIONS.analytics, Number(analytics), Number(location), now, CONSENT_VERSIONS.location);
-      if (!analytics)
+        .run(s.user_id, version, Number(analytics), Number(location), now, locationVersion);
+      if (changesAnalytics && !analytics)
         this.db.prepare("DELETE FROM events WHERE user_id=?").run(s.user_id);
-      if (!location) this.forgetLocations(s.user_id);
-      return {
-        version: CONSENT_VERSIONS.analytics,
-        locationVersion: CONSENT_VERSIONS.location,
-        analytics,
-        location,
-      };
+      if (changesLocation && !location) this.forgetLocations(s.user_id);
+      return { version, locationVersion, analytics, location };
     });
   }
   consentHistory(s) {

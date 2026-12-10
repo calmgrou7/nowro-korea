@@ -96,7 +96,7 @@ signin.href = app("tab=TODAY&login=1");
 signin.textContent = t("로그인", "Sign in");
 const plan = document.getElementById("plan");
 plan.href = sectionUrl("courses");
-fetch("/api/status", { signal: AbortSignal.timeout(10000) })
+const sessionReady = fetch("/api/status", { signal: AbortSignal.timeout(10000) })
   .then((r) => r.json())
   .then((s) => { if (s?.session?.authenticated) signin.textContent = t("내 계정", "My account"); })
   .catch(() => { /* keep the sign-in link */ });
@@ -386,21 +386,41 @@ vals.forEach((v, i) => { const bar = document.createElement("i"); if (i === 8 ||
 // ---------- consent banner (essential cookie only by default) ----------
 const CONSENT_KEY = "nowro-consent-" + POLICY_VERSION;
 const banner = document.getElementById("consent");
+let savingAnalytics = false;
 function showConsent() {
-  banner.innerHTML = `<div class="in"><p>${esc(t("나우로는 로그인 유지에 필요한 쿠키만 기본으로 사용합니다. 서비스 개선을 위한 익명 이용 통계는 동의하실 때만 기록하며 언제든 철회할 수 있어요.", "NOWRO uses only the cookie needed to keep you signed in. Anonymous usage statistics are recorded only if you agree, and you can withdraw at any time."))} <a href="${policy("privacy")}">${esc(t("개인정보 처리방침", "Privacy policy"))}</a></p>
-    <div class="row"><button type="button" class="btn btn-ghost" data-a="0">${esc(t("필수만 사용", "Essential only"))}</button><button type="button" class="btn btn-lime" data-a="1">${esc(t("통계 허용", "Allow statistics"))}</button></div></div>`;
+  if (savingAnalytics) return;
+  banner.innerHTML = `<div class="in"><p>${esc(t("선택 사항인 이용 통계는 동의할 때만 기록합니다. 여기에서 언제든 바꿀 수 있으며 위치 설정은 그대로 유지됩니다.", "Usage statistics are optional and are recorded only if you agree. You can change this here at any time. Your location setting is not changed."))} <a href="${policy("privacy")}">${esc(t("개인정보 처리방침", "Privacy policy"))}</a></p>
+    <div class="row"><button type="button" class="btn btn-ghost" data-a="0">${esc(t("통계 허용 안 함", "Do not allow statistics"))}</button><button type="button" class="btn btn-lime" data-a="1">${esc(t("통계 허용", "Allow statistics"))}</button></div><p role="status" id="consentStatus" hidden></p></div>`;
   banner.hidden = false;
 }
 banner.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-a]");
-  if (!b) return;
+  if (!b || savingAnalytics) return;
   const analytics = b.dataset.a === "1";
+  const buttons = [...banner.querySelectorAll("button[data-a]")];
+  const feedback = document.getElementById("consentStatus");
+  savingAnalytics = true;
+  for (const btn of buttons) btn.disabled = true;
+  feedback.hidden = false;
+  feedback.textContent = t("저장 중…", "Saving…");
   try {
-    const current = await fetch("/api/consent").then((r) => r.json()).catch(() => ({}));
-    await fetch("/api/consent", { method: "POST", headers: { "Content-Type": "application/json", "X-NOWRO-Request": "1" }, body: JSON.stringify({ analytics, location: !!current.location }) });
-  } catch { /* the choice still applies to this browser */ }
-  try { localStorage.setItem(CONSENT_KEY, analytics ? "analytics" : "essential"); } catch { /* storage may be blocked */ }
-  banner.hidden = true;
+    // Wait for the first guest session cookie before saving to the same session.
+    await sessionReady;
+    const response = await fetch("/api/consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-NOWRO-Request": "1" },
+      body: JSON.stringify({ analytics }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok || (await response.json()).analytics !== analytics) throw new Error("CONSENT_NOT_CONFIRMED");
+    try { localStorage.setItem(CONSENT_KEY, analytics ? "analytics" : "essential"); } catch { /* storage may be blocked */ }
+    banner.hidden = true;
+  } catch {
+    feedback.textContent = t("저장되지 않았어요. 다시 시도해 주세요.", "Not saved. Please try again.");
+  } finally {
+    savingAnalytics = false;
+    for (const btn of buttons) btn.disabled = false;
+  }
 });
 document.getElementById("consentOpen").addEventListener("click", showConsent);
 let stored = null;

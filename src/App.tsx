@@ -227,6 +227,7 @@ export default function App() {
     [natural, setNatural] = useState(""),
     [extracted, setExtracted] = useState<any>(null),
     [consent, setConsent] = useState({ analytics: false, location: false }),
+    [consentFeedback, setConsentFeedback] = useState(""),
     [token, setToken] = useState(
       new URLSearchParams(location.search).get("stamp") || "",
     ),
@@ -371,6 +372,30 @@ export default function App() {
   useEffect(() => {
     if (token) setTab("PASSPORT");
   }, []);
+  const consentUpdateInFlight = useRef(false);
+  async function saveConsent(kind: "analytics" | "location", granted: boolean) {
+    if (!consentReady || consentUpdateInFlight.current) return false;
+    consentUpdateInFlight.current = true;
+    setConsentFeedback(visitorText(lang, "저장 중…", "Saving…"));
+    try {
+      const saved = await api<{ analytics: boolean; location: boolean; version: string }>(
+        "consent", { [kind]: granted },
+      );
+      if (saved[kind] !== granted || typeof saved.analytics !== "boolean" ||
+          typeof saved.location !== "boolean") throw new Error("CONSENT_NOT_CONFIRMED");
+      setConsent({
+        analytics: saved.analytics && saved.version === "analytics-2026-11-08",
+        location: saved.location,
+      });
+      setConsentFeedback("");
+      return true;
+    } catch {
+      setConsentFeedback(visitorText(lang, "저장되지 않았어요. 다시 시도해 주세요.", "Not saved. Please try again."));
+      return false;
+    } finally {
+      consentUpdateInFlight.current = false;
+    }
+  }
   async function action(fn: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
@@ -2593,15 +2618,14 @@ export default function App() {
         <Modal title={visitorText(lang, "내 위치 사용", "Use my location")} close={() => setLocationAsk(false)}>
           <p>{visitorText(lang, "지금 있는 곳 근처의 코스를 추천하려고 위치를 한 번 사용합니다. 동의하면 출발 위치를 코스 계산과 저장에 쓰고, 설정에서 언제든 철회할 수 있어요.", "We use your location once to suggest a route near you. If you agree, your start point is used to calculate and save routes; you can withdraw any time in settings.")}</p>
           <div className="modal-actions">
-            <button className="primary" onClick={() => action(async () => {
-              const next = { ...consent, location: true };
-              await api("consent", next);
-              setConsent(next);
+            <button className="primary" disabled={!consentReady || consentUpdateInFlight.current} onClick={async () => {
+              if (!await saveConsent("location", true)) return;
               setLocationAsk(false);
               gps(true);
-            })}>{visitorText(lang, "동의하고 내 위치 사용", "Agree and use my location")}</button>
-            <button className="secondary" onClick={() => setLocationAsk(false)}>{visitorText(lang, "동네 직접 고르기", "Pick a neighborhood instead")}</button>
+            }}>{visitorText(lang, "동의하고 내 위치 사용", "Agree and use my location")}</button>
+            <button className="secondary" onClick={() => { setConsentFeedback(""); setLocationAsk(false); }}>{visitorText(lang, "동네 직접 고르기", "Pick a neighborhood instead")}</button>
           </div>
+          <p role="status">{consentFeedback}</p>
         </Modal>
       )}
       {settings && (
@@ -2666,19 +2690,16 @@ export default function App() {
             <input
               type="checkbox"
               checked={consent.location}
-              onChange={(e) => {
-                const next = { ...consent, location: e.target.checked };
-                action(async () => {
-                  await api("consent", next);
-                  setConsent(next);
-                  if (!next.location)
-                    setC((old) => ({
-                      ...old,
-                      origin: area!.point,
-                      returnPoint: null,
-                      deadline: null,
-                    }));
-                });
+              disabled={!consentReady || consentUpdateInFlight.current}
+              onChange={async (e) => {
+                const granted = e.target.checked;
+                if (await saveConsent("location", granted) && !granted)
+                  setC((old) => ({
+                    ...old,
+                    origin: area?.point ?? old.origin,
+                    returnPoint: null,
+                    deadline: null,
+                  }));
               }}
             />
             {T("locationConsent")}
@@ -2687,16 +2708,12 @@ export default function App() {
             <input
               type="checkbox"
               checked={consent.analytics}
-              onChange={(e) => {
-                const next = { ...consent, analytics: e.target.checked };
-                action(async () => {
-                  await api("consent", next);
-                  setConsent(next);
-                });
-              }}
+              disabled={!consentReady || consentUpdateInFlight.current}
+              onChange={(e) => { void saveConsent("analytics", e.target.checked); }}
             />
             {T("analytics")}
           </label>
+          <p role="status">{consentFeedback}</p>
           {status?.operatorPreview && (
             <>
               <h3>{T("operators")}</h3>
